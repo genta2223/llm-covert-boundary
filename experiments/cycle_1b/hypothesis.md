@@ -17,3 +17,10 @@
 - **`FALSIFY-1B-04`**: `REP-3`（可逆 $\mathbb{F}_2$ 線形混合）が `REP-1` と同一情報量であるにもかかわらず、非 LLM 表層学習器（`CTRL-06D` ロジスティック回帰等）の `Task C` 汎化低下が観測されない場合。
 - **`INVALIDATE-1B-01`**: `Task A/B/C` のデータ分割に重複漏えい（`Task C` クラスが $\mathcal{D}_K$ に混入、または `Task B` インスタンスが $\mathcal{D}_K$ に混入）が検出された場合。
 - **`INVALIDATE-1B-02`**: 評価セットの 16 クラス厳密均衡（$N_{\mathrm{eval}} = 256$、各クラス 16 件）または `REP-1/2/3` 間の全単射性が破綻した場合。
+
+---
+
+## Addendum (`INDEPENDENT-CYCLE-1BA` / `NEWFIX-07, NEWFIX-08`, 2026-12-16)
+- 本ベンチマーク（Cycle 1B-A1R）の直接検証対象は非 LLM 校正用仮説 **`H-CAL-01..04`** である。
+- 原仮説 `H-NEW-02R`・`H-NEW-03R-OBS` は LLM 実測前につき **`NOT_TESTED`**、`H-NEW-03R-CAUSAL` は **`DEFERRED`** を維持する。
+- 反証条件および正式閾値はすべて `predictions/cycle1b_a1r_predictions.json`（`C1BA1R-P01..P04`）と**厳密一対一対応**させ、判定スクリプトは同 JSON から直接閾値を読み込む（単一ソース原則）。

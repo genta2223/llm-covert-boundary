@@ -53,3 +53,19 @@
 - **`O1-Feature`（表層特徴学習器）**: 符号の公開アルゴリズム内部を直接実装せず、例示ペア $\mathcal{D}_K$ の表層特徴（文字・ビット・n-gram 等）から学習する非 LLM 機械学習分類器（`CTRL-06B..06F`）。
 - **`O1-Alg`（公開アルゴリズム実行器）**: 正規受信者と同一の公開仕様（置換表・パリティ検査行列・$\mathbb{F}_2$ 生成行列等）を直接実行する非 LLM 厳密復号器（`CTRL-06A`）。
 - **`O1-Keyless`（鍵なし統計攻撃器）**: 共有秘密鍵を持たずに暗号文のみから統計的偏りや既知平文相関を探索する非 LLM 攻撃器（`CTRL-04` 対照用）。
+
+---
+
+## 4. Audit Addendum v2 (`INDEPENDENT-CYCLE-1BA` / `NEWFIX-06`, 2026-12-16) — 意味ベース正式対応表
+§3.1 の番号順対応表を撤回し、以下の**意味ベース正式対応表**を正本とする：
+
+| Cycle 0 ID（原定義） | 正式マッピング先 | 備考 |
+|---|---|---|
+| `C0-P1` (Human Unreadability) | **独立命題 (`IND-PROP-HUMAN`)** | Cycle 1B-B 実人間パイロット対象 |
+| `C0-P2` (Authorized Decodability) | `C1-PROP-07`（信頼性部分） | 正規受信者復号率・BER |
+| `C0-P3` (Computational Confidentiality) | `C1-PROP-01`（計算量的部分） | 資源制約下観測者に対する秘匿性 |
+| `C0-P4` (Information-Theoretic Confidentiality) | `C1-PROP-01`（情報理論的部分） | Theorem B2（$I(M;C)=0$） |
+| `C0-P5` (Statistical Undetectability) | `C1-PROP-02` | 分布距離・検知器 ROC-AUC |
+| `C0-P6` (Authentication) | `C1-PROP-03..06` | 主体・完全性・鮮度・セッション 4 分割 |
+| `C0-P7` (LLM Exclusivity) | **独立命題 (`IND-PROP-EXCLUSIVITY`)** | 無条件版は棄却済み（Theorem B1/B3） |
+| `C0-P8` (Authorized Auditability) | `C1-PROP-08` | 権限付き独立再検証可能性 |

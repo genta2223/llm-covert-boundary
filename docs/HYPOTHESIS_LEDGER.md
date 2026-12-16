@@ -160,3 +160,10 @@
 - **`C1-P01..06` 独立監査評価種別**:
   - `C1-P01`: `PASS_AS_BASELINE` / `C1-P02`: `PASS_AS_IMPLEMENTATION_EQUIVALENCE` / `C1-P03`: `NUMERIC_PASS_INTERPRETATION_INVALID` / `C1-P04..06`: `FUNCTIONAL_PASS`。
 - **`H-IMP-1R` 分割（`FIX-03`）**: 機密性 `H-IMP-1R-C` と信頼起点を欠く主体認証 `H-IMP-1R-A` に正式分離。
+
+### 5.7 Audit Addendum (`INDEPENDENT-CYCLE-1BA` / `NEWFIX-07`, 2026-12-16) — 校正用仮説 `H-CAL-01..04` 新設
+原仮説 `H-NEW-02R`・`H-NEW-03R-OBS` は LLM 実測前につき **`NOT_TESTED`**、`H-NEW-03R-CAUSAL` は **`DEFERRED`** を維持し、Cycle 1B-A1R の非 LLM 校正用仮説を **`H-CAL-01..04`** として分離登録する：
+- **`H-CAL-01`** (`status: PROPOSED`, `observer_class: O1-Alg`, `security_source: なし`): 完全対応潜在分割・5 タスク分離の下で、公開規則復号器 `CTRL-06A` は全有効条件で `1.000`、REP 間潜在 ID 一致率 `1.000`、データ漏えい `0` 件を満たす（対応予測 `C1BA1R-P01`）。
+- **`H-CAL-02`** (`status: PROPOSED`, `observer_class: O1-Feature`, `security_source: なし`): 完全一致辞書記憶器 `CTRL-06B` は `K=16, 32` 全表現で `Task A = 1.000` かつ `Task C = 0.000` となり、記憶と組合せ汎化の分離を保証する（対応予測 `C1BA1R-P02`）。
+- **`H-CAL-03`** (`status: PROPOSED`, `observer_class: O1-Feature`, `security_source: なし`): 構造的事前知識を持つ参照器 `CTRL-06G` は `OUT-PAIR / OUT-INDEX` の `REP-1`（`K=32`）で `Task C >= 0.95` を達成し、同一潜在インスタンス上の対応差 `REP-1 - REP-3 >= 0.80` により実数線形分類器と $\mathrm{GF}(2)$ 線形の帰納バイアス不整合を確認する（対応予測 `C1BA1R-P03`）。
+- **`H-CAL-04`** (`status: PROPOSED`, `observer_class: O1-Feature`, `security_source: なし`): 閉集合 16 クラス分類器 `CTRL-06D`（LogReg）・`CTRL-06F`（MLP）は `K=32 REP-1` で `Task B-seen >= 0.80` かつ `Task C = 0.000` となり、閉集合制約を確認する（対応予測 `C1BA1R-P04`）。

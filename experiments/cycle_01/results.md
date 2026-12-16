@@ -53,3 +53,9 @@
 - **`CTRL-04` の $H_{\mathrm{char}} = 6.02$ bits/char** は不可視性の一般証明ではなく記述統計として扱う。
 - **`AUTH-02..08` 7 攻撃同時 95% 上界（Bonferroni 補正）**: $p_{\mathrm{upper,sim}} = 1 - (0.05/7)^{1/1000} \approx 0.004929$。
 - 非公開セッション鍵分離（`os.urandom(32)`）、`mean(|A_norm|)` 併記、および実受信ハンドラ状態遷移リプレイ検証の補完結果は `results/cycle_01/cycle1_audit_addendum_results.json` に記録する。
+
+---
+
+## 5. Audit Addendum v2 (`INDEPENDENT-CYCLE-1BA` / `NEWFIX-11`, 2026-12-16)
+- **`O1-Keyless` の正確な範囲**: `CTRL-04` に対する `O1-Keyless` は、ラベル付き `dev` データを用いて先頭文字特徴から学習する**限定特徴量分類器**であり、汎用暗号解析の一般証明ではない。
+- **再現性の 2 区分**: 決定論的シードによる **Bitwise reproducibility**（`run_cycle1_cpu_baselines.py`）と、`os.urandom(32)` エフェメラル鍵による **Statistical reproducibility**（`run_cycle1_stateful_auth_addendum.py`）を明確に区別して記録する。

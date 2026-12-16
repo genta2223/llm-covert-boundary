@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A1R (Calibration Correction & Paired Benchmark Freeze)",
+  "lock_status": "LOCKED_BEFORE_EXECUTION",
+  "locked_timestamp_utc": "2026-12-16T13:55:00+00:00",
+  "seeds": [201, 202, 203, 204, 205, 206, 207, 208, 209, 210],
+  "N_eval_per_seed": 256,
+  "input_dim": 11,
+  "K_values": [0, 8, 16, 32],
+  "representations": ["REP-1", "REP-2", "REP-3"],
+  "output_conditions": ["OUT-PAIR", "OUT-INDEX", "OUT-NOMINAL"],
+  "tasks": ["Task_A", "Task_B_seen", "Task_B_unseen", "Task_C", "Task_Z"],
+  "chance_baselines": {"all_16_classes": 0.0625, "unseen_4_classes_C1BA_T1": 0.25},
+  "allowed_verdicts": ["SUPPORTED", "FALSIFIED", "INCONCLUSIVE", "NOT_TESTED", "INVALIDATED_BY_CONFOUND"],
+  "predictions": [
+    {
+      "id": "C1BA1R-P01",
+      "hypothesis": "H-CAL-01 (Integrity & Paired Split)",
+      "statement": "Across all valid conditions, CTRL-06A achieves 1.000 accuracy, REP-1/2/3 latent instance ID and exemplar ID match rate == 1.000, Task B-seen has 0 unseen-class contamination, Task C has 0 seen-pair contamination, and K=0 Task A is NOT_APPLICABLE.",
+      "threshold": {
+        "exact_6A_acc": 1.0,
+        "exact_rep_id_match_rate": 1.0,
+        "max_task_b_seen_unseen_class_leak": 0,
+        "max_task_c_seen_pair_leak": 0,
+        "k0_task_a_must_be_na": true
+      }
+    },
+    {
+      "id": "C1BA1R-P02",
+      "hypothesis": "H-CAL-02 (Memorization Separation)",
+      "statement": "CTRL-06B (exact-match dictionary memorizer) achieves Task A == 1.000 and Task C == 0.000 at K in {16, 32} across all representations (REP-1/2/3).",
+      "threshold": {
+        "k_list": [16, 32],
+        "exact_task_a": 1.0,
+        "exact_task_c": 0.0
+      }
+    },
+    {
+      "id": "C1BA1R-P03",
+      "hypothesis": "H-CAL-03 (Factorized Reference & Paired Gap)",
+      "statement": "CTRL-06G (factorized attribute-decomposition reference solver with explicit structural prior) achieves Task C >= 0.95 on REP-1 at K=32 under both OUT-PAIR and OUT-INDEX, with paired difference (REP-1 - REP-3) >= 0.80 on identical latent instances.",
+      "threshold": {
+        "k_eval": 32,
+        "min_rep1_task_c": 0.95,
+        "min_paired_diff_rep1_minus_rep3": 0.80
+      }
+    },
+    {
+      "id": "C1BA1R-P04",
+      "hypothesis": "H-CAL-04 (Closed-Set Limitation)",
+      "statement": "Closed-set 16-class classifiers CTRL-06D (LogReg) and CTRL-06F (MLP) achieve Task B-seen >= 0.80 and Task C == 0.000 at K=32 on REP-1 (OUT-INDEX).",
+      "threshold": {
+        "k_eval": 32,
+        "min_task_b_seen": 0.80,
+        "exact_task_c": 0.0
+      }
+    }
+  ]
+}

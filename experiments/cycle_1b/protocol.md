@@ -26,3 +26,11 @@
 - `CTRL-06E`: 決定木分類器（Gini 不純度、開発セット固定最大深さ `max_depth=5`）
 - `CTRL-06F`: 小規模 MLP（1 隠れ層 32 ユニット ReLU + Softmax、固定ハイパーパラメータ）
 - `CTRL-06G`: 属性分解参照解法（$a \in \{0..3\}$ と $b \in \{0..3\}$ を 2 つの独立 4 クラス分類器で推定し $(a, b) \mapsto 4a + b$ で合成する構造専用参照器）
+
+---
+
+## Addendum (`INDEPENDENT-CYCLE-1BA` / `NEWFIX-01, 02, 03, 09`, 2026-12-16)
+- **正式入力次元（`NEWFIX-09`）**: 入力特徴ベクトルは **11 次元**（潜在 4 bit + 冗長パリティ 2 bit + nuisance 5 bit）である。表層テキストの空白区切り語数（`whitespace_words = 3`）は実際の LLM サブワードトークン数とは別指標として区別記録する。
+- **完全対応潜在分割（`NEWFIX-01`）**: 10 シード各々で潜在分割・例示 ID・評価 256 ID を 1 回だけ固定生成し、`REP-1 / REP-2 / REP-3` で 100% 共有する。
+- **タスク 5 分離（`NEWFIX-02`）**: `Task A`（記憶、`K=0` は `NOT_APPLICABLE`）、`Task B-seen`（例示出現クラスのみの未見インスタンス）、`Task B-unseen`（Task C 以外の未観測クラス）、`Task C`（組合せホールドアウト 4 ペア）、`Task Z`（`K=0` 全 16 クラス）。
+- **出力条件 3 分離（`NEWFIX-03`）**: `OUT-PAIR`（属性 `(a, b)` 直接予測：$a$ 単独・$b$ 単独・同時精度）、`OUT-INDEX`（体系的番号 `C00..C15` = $4a+b$、算術構造あり）、`OUT-NOMINAL`（未知置換名義ラベル、`Proposition C1BA-T1` 期待上限 `0.25`）。
