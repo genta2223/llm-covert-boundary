@@ -40,3 +40,11 @@
 - **`CTRL-04`（AES-256-GCM + AAD + Replay Table）**: `S: CONFIRMED`（$O_1\ A_{\mathrm{norm}} = +0.0002$）、`U: FALSIFIED`（$H_{\mathrm{char}} = 6.02$ bits/char）、`A: CONFIRMED`（`AUTH-01 TAR=1.0`, `AUTH-02..08 FAR=0.0`, $p_{\mathrm{upper}}=0.0030$）。
 - **`S3-NonceOnly` / `S3-Checksum`（`AUTH-01..08`）**: `A: FALSIFIED`（それぞれ 6/7 攻撃で `FAR=1.0000`、`CE-08 / REJ-07` 確定）。
 - **優先度更新**: `S1/S2/S4 = HOLD`, `S3 = PRIORITY_A`, `S5/S6 = REFRAMED`。
+
+---
+
+## 4. Cycle 1B-A2 既存 LLM（$O_2$）推論評価更新（2026-12-17）
+- **`REP-1 × OUT-PAIR` (`COND-1`, $K=32$ `Task C`)**: `Qwen2.5-1.5B = 0.5437` (`a=0.908, b=0.577`), `SmolLM2-1.7B = 0.1313` (`a=0.603, b=0.294`) vs 非 LLM `CTRL-06G = 1.0000`（$G_{\mathrm{factorized}} = -0.4563, -0.8688$）。
+- **`REP-1 × OUT-INDEX` (`COND-2`, $K=32$ `Task C`)**: `Qwen2.5-1.5B = 0.1313`, `SmolLM2-1.7B = 0.0406`（出力形式による急落 `COND-1 - COND-2 = +0.4125 / +0.0906`）。
+- **`REP-2 × OUT-NOMINAL` (`COND-3`, $K=32$ `Task C`)**: `Qwen2.5-1.5B = 0.0000`, `SmolLM2-1.7B = 0.0250`（識別不能対照確認）。
+- **`REP-3 × OUT-PAIR` (`COND-4`, $\mathrm{GF}(2)$ 混合, $K=32$ `Task C`)**: `Qwen2.5-1.5B = 0.0063`, `SmolLM2-1.7B = 0.0516`（同一 4 bit 情報量でも表現混合により組合せ汎化が崩壊：`REP-1 - REP-3 = +0.5375 / +0.0797`）。

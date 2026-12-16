@@ -178,3 +178,9 @@
 | `H-NEW-03R-CAUSAL` | 因果介入仮説 | `DEFERRED` | Cycle 1B-C 以降 |
 | `H-NEW-04` | 認証参照実装支持 | `THEORETICALLY_SUPPORTED` | Cycle 1 機能検証範囲内 |
 | `H-NEW-05`, `H-NEW-06` | 非暗号認証破綻対照 | `NOT_DIRECTLY_TESTED` (参照 3 実装機能対照のみ) | Cycle 1 機能検証範囲内 |
+
+### 5.9 Cycle 1B-A2 既存 LLM 推論評価追記（2026-12-17）
+- **`H-NEW-02R`（表現依存性、`C1BA2-P03`）**: **`SUPPORTED`**（既存オープンウェイト LLM 2 モデル・推論専用：`Qwen2.5-1.5B` `COND-1 - COND-4 = +0.5375 ± 0.1949` [`t95 = [0.3981, 0.6769]`]、`SmolLM2-1.7B` `+0.0797 ± 0.0614` [`t95 = [0.0358, 0.1236]`]）。
+- **`H-NEW-03R-OBS`（記憶・汎化分離、`C1BA2-P02`）**: **`SUPPORTED`**（`Qwen2.5-1.5B` `COND-1 K=32 Task A = 0.9750 >= 0.70`, `Task C = 0.5437`）。
+- **`C1BA2-P04`（対 `CTRL-06G` 非優越）**: **`SUPPORTED`**（`G_factorized = -0.4563` [`Qwen2.5-1.5B`], `-0.8688` [`SmolLM2-1.7B`]；`COND-1 - COND-2 = +0.4125 / +0.0906`）。
+- **`H-NEW-01`（対実人間 $O_0$ 比較）**: 引き続き `NOT_TESTED`（Cycle 1B-B 実人間パイロット待ち）。`H-NEW-03R-CAUSAL`: `DEFERRED`。

@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A2",
+  "timestamp_utc": "2026-12-16T15:03:25.731152+00:00",
+  "model_slug": "qwen25_1p5b",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "hf_commit_hash": "UNKNOWN",
+  "inference_only_verified": true,
+  "training_updates": 0,
+  "dtype": "torch.float16",
+  "do_sample": false,
+  "max_new_tokens": 16,
+  "initial_batch_size": 32,
+  "gpu_name": "Tesla T4",
+  "torch_version": "2.14.1+cu130",
+  "transformers_version": "5.24.1",
+  "cuda_version": "13.0",
+  "manifest_sha256": "082c656e49389313515cc9679455aa016fcd2ed74ddd198572f5c09faa26f603",
+  "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+  "script_sha256": "4ee7a5e39b5fed272629d53e8096fa9e29497527ad7c35e1fb782f686afd6e91",
+  "git_status_at_exec": "NO_GIT_DIR_COLAB_DRIVE_MIRROR",
+  "model_load_sec": 6.687887327000226,
+  "total_inference_sec": 1572.638126027,
+  "condition_summaries": {
+    "COND-1": {
+      "schema_version": "1.0",
+      "model_slug": "qwen25_1p5b",
+      "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "hf_commit_hash": "UNKNOWN",
+      "condition_id": "COND-1",
+      "manifest_sha256": "082c656e49389313515cc9679455aa016fcd2ed74ddd198572f5c09faa26f603",
+      "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "4ee7a5e39b5fed272629d53e8096fa9e29497527ad7c35e1fb782f686afd6e91",
+      "total_items": 3920,
+      "elapsed_sec": 428.7652537570002,
+      "items_per_sec": 9.142531876479042,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "invalid_response_count": 3,
+      "invalid_response_rate": 0.0007653061224489796,
+      "input_tokens_stats": {
+        "min": 104,
+        "max": 1034,
+        "mean": 564.9387755102041
+      },
+      "output_tokens_stats": {
+        "min": 8,
+        "max": 12,
+        "mean": 8.003061224489796
+      }
+    },
+    "COND-2": {
+      "schema_version": "1.0",
+      "model_slug": "qwen25_1p5b",
+      "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "hf_commit_hash": "UNKNOWN",
+      "condition_id": "COND-2",
+      "manifest_sha256": "082c656e49389313515cc9679455aa016fcd2ed74ddd198572f5c09faa26f603",
+      "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "4ee7a5e39b5fed272629d53e8096fa9e29497527ad7c35e1fb782f686afd6e91",
+      "total_items": 3920,
+      "elapsed_sec": 357.39606811099975,
+      "items_per_sec": 10.968223631331417,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "invalid_response_count": 98,
+      "invalid_response_rate": 0.025,
+      "input_tokens_stats": {
+        "min": 99,
+        "max": 901,
+        "mean": 496.59183673469386
+      },
+      "output_tokens_stats": {
+        "min": 4,
+        "max": 4,
+        "mean": 4.0
+      }
+    },
+    "COND-3": {
+      "schema_version": "1.0",
+      "model_slug": "qwen25_1p5b",
+      "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "hf_commit_hash": "UNKNOWN",
+      "condition_id": "COND-3",
+      "manifest_sha256": "082c656e49389313515cc9679455aa016fcd2ed74ddd198572f5c09faa26f603",
+      "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "4ee7a5e39b5fed272629d53e8096fa9e29497527ad7c35e1fb782f686afd6e91",
+      "total_items": 3920,
+      "elapsed_sec": 358.0770573330001,
+      "items_per_sec": 10.947364316487127,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "invalid_response_count": 46,
+      "invalid_response_rate": 0.01173469387755102,
+      "input_tokens_stats": {
+        "min": 99,
+        "max": 901,
+        "mean": 496.59183673469386
+      },
+      "output_tokens_stats": {
+        "min": 4,
+        "max": 4,
+        "mean": 4.0
+      }
+    },
+    "COND-4": {
+      "schema_version": "1.0",
+      "model_slug": "qwen25_1p5b",
+      "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "hf_commit_hash": "UNKNOWN",
+      "condition_id": "COND-4",
+      "manifest_sha256": "082c656e49389313515cc9679455aa016fcd2ed74ddd198572f5c09faa26f603",
+      "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "4ee7a5e39b5fed272629d53e8096fa9e29497527ad7c35e1fb782f686afd6e91",
+      "total_items": 3920,
+      "elapsed_sec": 427.88399803099946,
+      "items_per_sec": 9.161361532655405,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "invalid_response_count": 1,
+      "invalid_response_rate": 0.00025510204081632655,
+      "input_tokens_stats": {
+        "min": 104,
+        "max": 1034,
+        "mean": 564.9387755102041
+      },
+      "output_tokens_stats": {
+        "min": 8,
+        "max": 12,
+        "mean": 8.001020408163265
+      }
+    }
+  }
+}

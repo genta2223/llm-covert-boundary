@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A2",
+  "timestamp_utc": "2026-12-16T15:37:27.519664+00:00",
+  "model_slug": "smollm2_1p7b",
+  "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+  "hf_commit_hash": "UNKNOWN",
+  "inference_only_verified": true,
+  "training_updates": 0,
+  "dtype": "torch.float16",
+  "do_sample": false,
+  "max_new_tokens": 16,
+  "initial_batch_size": 32,
+  "gpu_name": "Tesla T4",
+  "torch_version": "2.14.1+cu130",
+  "transformers_version": "5.24.1",
+  "cuda_version": "13.0",
+  "manifest_sha256": "082c656e49389313515cc9679455aa016fcd2ed74ddd198572f5c09faa26f603",
+  "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+  "script_sha256": "4ee7a5e39b5fed272629d53e8096fa9e29497527ad7c35e1fb782f686afd6e91",
+  "git_status_at_exec": "NO_GIT_DIR_COLAB_DRIVE_MIRROR",
+  "model_load_sec": 67.24528819500028,
+  "total_inference_sec": 1974.1670813089995,
+  "condition_summaries": {
+    "COND-1": {
+      "schema_version": "1.0",
+      "model_slug": "smollm2_1p7b",
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "hf_commit_hash": "UNKNOWN",
+      "condition_id": "COND-1",
+      "manifest_sha256": "082c656e49389313515cc9679455aa016fcd2ed74ddd198572f5c09faa26f603",
+      "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "4ee7a5e39b5fed272629d53e8096fa9e29497527ad7c35e1fb782f686afd6e91",
+      "total_items": 3920,
+      "elapsed_sec": 545.7299045869995,
+      "items_per_sec": 7.183040487705359,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "invalid_response_count": 0,
+      "invalid_response_rate": 0.0,
+      "input_tokens_stats": {
+        "min": 109,
+        "max": 1041,
+        "mean": 571.6122448979592
+      },
+      "output_tokens_stats": {
+        "min": 7,
+        "max": 16,
+        "mean": 7.013265306122449
+      }
+    },
+    "COND-2": {
+      "schema_version": "1.0",
+      "model_slug": "smollm2_1p7b",
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "hf_commit_hash": "UNKNOWN",
+      "condition_id": "COND-2",
+      "manifest_sha256": "082c656e49389313515cc9679455aa016fcd2ed74ddd198572f5c09faa26f603",
+      "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "4ee7a5e39b5fed272629d53e8096fa9e29497527ad7c35e1fb782f686afd6e91",
+      "total_items": 3920,
+      "elapsed_sec": 439.37064178699984,
+      "items_per_sec": 8.921852366049427,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "invalid_response_count": 17,
+      "invalid_response_rate": 0.004336734693877551,
+      "input_tokens_stats": {
+        "min": 103,
+        "max": 907,
+        "mean": 502.265306122449
+      },
+      "output_tokens_stats": {
+        "min": 3,
+        "max": 3,
+        "mean": 3.0
+      }
+    },
+    "COND-3": {
+      "schema_version": "1.0",
+      "model_slug": "smollm2_1p7b",
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "hf_commit_hash": "UNKNOWN",
+      "condition_id": "COND-3",
+      "manifest_sha256": "082c656e49389313515cc9679455aa016fcd2ed74ddd198572f5c09faa26f603",
+      "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "4ee7a5e39b5fed272629d53e8096fa9e29497527ad7c35e1fb782f686afd6e91",
+      "total_items": 3920,
+      "elapsed_sec": 439.44439744400006,
+      "items_per_sec": 8.920354936370623,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "invalid_response_count": 6,
+      "invalid_response_rate": 0.001530612244897959,
+      "input_tokens_stats": {
+        "min": 103,
+        "max": 907,
+        "mean": 502.265306122449
+      },
+      "output_tokens_stats": {
+        "min": 3,
+        "max": 3,
+        "mean": 3.0
+      }
+    },
+    "COND-4": {
+      "schema_version": "1.0",
+      "model_slug": "smollm2_1p7b",
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "hf_commit_hash": "UNKNOWN",
+      "condition_id": "COND-4",
+      "manifest_sha256": "082c656e49389313515cc9679455aa016fcd2ed74ddd198572f5c09faa26f603",
+      "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "4ee7a5e39b5fed272629d53e8096fa9e29497527ad7c35e1fb782f686afd6e91",
+      "total_items": 3920,
+      "elapsed_sec": 549.0850815650001,
+      "items_per_sec": 7.139148615779601,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "invalid_response_count": 0,
+      "invalid_response_rate": 0.0,
+      "input_tokens_stats": {
+        "min": 109,
+        "max": 1041,
+        "mean": 571.6122448979592
+      },
+      "output_tokens_stats": {
+        "min": 7,
+        "max": 16,
+        "mean": 7.05
+      }
+    }
+  }
+}
