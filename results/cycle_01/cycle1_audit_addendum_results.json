@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "audit_ref": "INDEPENDENT-CYCLE-01 (FIX-01, FIX-05, FIX-06, FIX-07)",
+  "timestamp_utc": "2026-12-16T13:40:08.139053+00:00",
+  "elapsed_sec": 0.04622219999873778,
+  "fix01_fix05_ephemeral_key_and_metrics": {
+    "key_generation": "os.urandom(32) ephemeral per seed (never logged in plaintext)",
+    "role_access_manifest": {
+      "sender": [
+        "ephemeral_key_32B",
+        "plaintext",
+        "aad"
+      ],
+      "receiver": [
+        "ephemeral_key_32B",
+        "ciphertext",
+        "nonce",
+        "aad"
+      ],
+      "O1_Keyless_attacker": [
+        "ciphertext_b64_only (ZERO key access)"
+      ]
+    },
+    "O1_Keyless_A_norm_per_seed": {
+      "n_seeds": 10.0,
+      "mean": -0.004159999999999999,
+      "std": 0.010585767290839267,
+      "min": -0.024,
+      "max": 0.004800000000000004
+    },
+    "abs_of_mean_A_norm": 0.004159999999999999,
+    "mean_of_abs_A_norm": 0.007680000000000002,
+    "max_abs_A_norm": 0.024,
+    "descriptive_statistic_only_char_entropy": {
+      "note": "Descriptive surface statistic only; NOT a general proof of undetectability.",
+      "mean_bits_per_char": 6.016184706381724
+    }
+  },
+  "fix06_bonferroni_7attack_p_upper_95": 0.004929452595214934,
+  "fix07_stateful_receiver_transition": {
+    "n_packets": 1000,
+    "initial_valid_accepts": 1000,
+    "identical_packet_replay_rejects": 1000,
+    "state_invariant_after_replay": 1000,
+    "tampered_next_seq_rejects": 1000,
+    "final_receiver_state": {
+      "last_accepted_seq": 1000,
+      "seen_nonces_count": 1000,
+      "accept_count": 1000,
+      "reject_count": 2000
+    },
+    "single_test_p_upper_95": 0.0029912495450953314,
+    "bonferroni_7attack_p_upper_95": 0.004929452595214934,
+    "all_pass": true
+  },
+  "all_pass": true
+}

@@ -150,3 +150,13 @@
 ### 5.5 Cycle 1 CPU 実証結果追記（2026-12-16）
 - **`H-NEW-01..06`**: 全 6 件 **`CONFIRMED`**（`results/cycle_01/cycle1_cpu_baseline_results.json`, `C1-P01..06` 全 6/6 `CONFIRMED`, 実行時間 `2.12s`）。
 - **`CE-04..08` & `REJ-07`**: 実験的に確定（`S3-Linear / S3-Noisy` で $|A_{\mathrm{legit}} - A_{O_1}| = 0.0000$、`S3-NonceOnly / S3-Checksum` で各 6/7 認証攻撃 `FAR = 1.0000`）。
+
+### 5.6 Audit Addendum (`INDEPENDENT-CYCLE-01` — `FIX-02 / FIX-10`, 2026-12-16)
+- **Cycle 1 公式位置付け**: `CPU BASELINE CALIBRATION & FUNCTIONAL VALIDATION`（LLM・実人間未実測のため、§5.5 の「`H-NEW-01..06` 全 6 件 CONFIRMED」記述を公式撤回・訂正）。
+- **`H-NEW-01..06` 正当状態表**:
+  - `H-NEW-01`, `H-NEW-02`, `H-NEW-03`: `NOT_TESTED`（LLM / 実人間未計測、$G_C$ 未測定・実測は $G_{\mathrm{reg},C}=0$）
+  - `H-NEW-04`: `THEORETICALLY_SUPPORTED`（評価 3 参照実装のうち AEAD+AAD+リプレイ管理のみが 8 機能試験通過；必要条件の一般証明ではない）
+  - `H-NEW-05`, `H-NEW-06`: `NOT_DIRECTLY_TESTED`（参照 3 実装の機能対照・`CE-08` 再現のみ）
+- **`C1-P01..06` 独立監査評価種別**:
+  - `C1-P01`: `PASS_AS_BASELINE` / `C1-P02`: `PASS_AS_IMPLEMENTATION_EQUIVALENCE` / `C1-P03`: `NUMERIC_PASS_INTERPRETATION_INVALID` / `C1-P04..06`: `FUNCTIONAL_PASS`。
+- **`H-IMP-1R` 分割（`FIX-03`）**: 機密性 `H-IMP-1R-C` と信頼起点を欠く主体認証 `H-IMP-1R-A` に正式分離。

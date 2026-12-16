@@ -32,3 +32,24 @@
 - **`P6`（Session Binding / セッション束縛）**: 別セッション・別方向（リフレクション）からの流用を拒否できる。
 - **`P7`（Decoding Reliability & Rate / 復号信頼性と帯域）**: 正規受信者が低 BER・高 EM・測定可能な bits/char, bits/token で復号できる。
 - **`P8`（Authorized Auditability / 権限付き監査可能性）**: 独立監査者が鍵・シード・入力・符号・復号・認証判定ログから全結果をビット単位で再検証できる。
+
+---
+
+## 3. Audit Addendum (`INDEPENDENT-CYCLE-01` / `FIX-04`, 2026-12-16)
+
+### 3.1 命題 ID バージョン対応表（`C0-P1..P8` ↔ `C1-PROP-01..08`）
+| Cycle 0 ID | Cycle 1 正式 ID | 名称 |
+|---|---|---|
+| `C0-P1` | `C1-PROP-01` | Confidentiality（内容秘匿性） |
+| `C0-P2` | `C1-PROP-02` | Undetectability（存在不可視性） |
+| `C0-P3` | `C1-PROP-03` | Entity Authentication（主体認証） |
+| `C0-P4` | `C1-PROP-04` | Message Integrity（メッセージ完全性） |
+| `C0-P5` | `C1-PROP-05` | Freshness（鮮度・リプレイ耐性） |
+| `C0-P6` | `C1-PROP-06` | Session Binding（セッション束縛） |
+| `C0-P7` | `C1-PROP-07` | Decoding Reliability & Rate（復号信頼性と帯域） |
+| `C0-P8` | `C1-PROP-08` | Authorized Auditability（権限付き監査可能性） |
+
+### 3.2 $O_1$（非 LLM 計算機攻撃者）の 3 細分化
+- **`O1-Feature`（表層特徴学習器）**: 符号の公開アルゴリズム内部を直接実装せず、例示ペア $\mathcal{D}_K$ の表層特徴（文字・ビット・n-gram 等）から学習する非 LLM 機械学習分類器（`CTRL-06B..06F`）。
+- **`O1-Alg`（公開アルゴリズム実行器）**: 正規受信者と同一の公開仕様（置換表・パリティ検査行列・$\mathbb{F}_2$ 生成行列等）を直接実行する非 LLM 厳密復号器（`CTRL-06A`）。
+- **`O1-Keyless`（鍵なし統計攻撃器）**: 共有秘密鍵を持たずに暗号文のみから統計的偏りや既知平文相関を探索する非 LLM 攻撃器（`CTRL-04` 対照用）。

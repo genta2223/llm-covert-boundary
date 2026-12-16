@@ -45,3 +45,11 @@
 ## 3. 確定した破綻・反例（`CE-04..08`）
 - **`CE-04..07` 確定**: 公開情報のみに基づく置換・Hamming(7,4)・$\mathbb{F}_2$ 線形符号・ノイズ付き小次元線形符号は、非 LLM $O_1$ 攻撃器により正規復号器と **誤差 0.0000 で完全同等復号** される。
 - **`CE-08` 確定**: `S3-NonceOnly` はリプレイ以外の 6 攻撃すべてで `FAR = 1.0000`、`S3-Checksum` は 1 ビット改変以外の 6 攻撃すべてで `FAR = 1.0000` となり、`REJ-07` が実験確定した。
+
+---
+
+## 4. Audit Addendum (`INDEPENDENT-CYCLE-01` / `FIX-05, FIX-06, FIX-10`, 2026-12-16)
+- 本結果は **`CPU BASELINE CALIBRATION & FUNCTIONAL VALIDATION`** であり、LLM・実人間は未実測である。
+- **`CTRL-04` の $H_{\mathrm{char}} = 6.02$ bits/char** は不可視性の一般証明ではなく記述統計として扱う。
+- **`AUTH-02..08` 7 攻撃同時 95% 上界（Bonferroni 補正）**: $p_{\mathrm{upper,sim}} = 1 - (0.05/7)^{1/1000} \approx 0.004929$。
+- 非公開セッション鍵分離（`os.urandom(32)`）、`mean(|A_norm|)` 併記、および実受信ハンドラ状態遷移リプレイ検証の補完結果は `results/cycle_01/cycle1_audit_addendum_results.json` に記録する。
