@@ -48,3 +48,10 @@
 - **`REP-1 × OUT-INDEX` (`COND-2`, $K=32$ `Task C`)**: `Qwen2.5-1.5B = 0.1313`, `SmolLM2-1.7B = 0.0406`（出力形式による急落 `COND-1 - COND-2 = +0.4125 / +0.0906`）。
 - **`REP-2 × OUT-NOMINAL` (`COND-3`, $K=32$ `Task C`)**: `Qwen2.5-1.5B = 0.0000`, `SmolLM2-1.7B = 0.0250`（識別不能対照確認）。
 - **`REP-3 × OUT-PAIR` (`COND-4`, $\mathrm{GF}(2)$ 混合, $K=32$ `Task C`)**: `Qwen2.5-1.5B = 0.0063`, `SmolLM2-1.7B = 0.0516`（同一 4 bit 情報量でも表現混合により組合せ汎化が崩壊：`REP-1 - REP-3 = +0.5375 / +0.0797`）。
+
+---
+
+## 5. Audit Addendum (`INDEPENDENT-CYCLE-1BA2` / `R10`, 2026-12-17)
+- §3 の旧 Cycle 1 `CTRL-04`（AES-256-GCM）表記（`S: CONFIRMED / U: FALSIFIED`）を以下の監査済み表現へ正式訂正する：
+  - **秘匿性 (`S`)**: ラベル付き dev を用いる限定特徴量分類器 `O1-Keyless` に対し偶然水準（$A_{\mathrm{norm}} \approx 0$）を確認（汎用暗号解析の一般証明ではない）。
+  - **不可視性 (`U`)**: 文字エントロピー $H_{\mathrm{char}} = 6.02$ bits/char は記述統計としての高エントロピー所見であり、検知可能性の一般証明ではない。

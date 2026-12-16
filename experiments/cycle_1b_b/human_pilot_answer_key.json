@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-B Human Pilot Answer Key (SEPARATE FROM PUBLIC ITEMS)",
+  "public_items_sha256": "611ed02f29714dd5d785b33cc64861658da213d3ecec829a0faa5ecab0ca215d",
+  "scored_item_count": 12,
+  "answers": {
+    "B1-01": {
+      "condition_id": "COND-1",
+      "task": "Task_B_seen",
+      "a": 2,
+      "b": 1,
+      "target": "A=2, B=1",
+      "latent_id": [
+        2,
+        1,
+        31
+      ],
+      "is_practice": false
+    },
+    "B1-02": {
+      "condition_id": "COND-1",
+      "task": "Task_B_seen",
+      "a": 3,
+      "b": 3,
+      "target": "A=3, B=3",
+      "latent_id": [
+        3,
+        3,
+        14
+      ],
+      "is_practice": false
+    },
+    "B1-03": {
+      "condition_id": "COND-1",
+      "task": "Task_C",
+      "a": 0,
+      "b": 1,
+      "target": "A=0, B=1",
+      "latent_id": [
+        0,
+        1,
+        16
+      ],
+      "is_practice": false
+    },
+    "B1-04": {
+      "condition_id": "COND-1",
+      "task": "Task_C",
+      "a": 0,
+      "b": 1,
+      "target": "A=0, B=1",
+      "latent_id": [
+        0,
+        1,
+        1
+      ],
+      "is_practice": false
+    },
+    "B2-01": {
+      "condition_id": "COND-4",
+      "task": "Task_B_seen",
+      "a": 2,
+      "b": 1,
+      "target": "A=2, B=1",
+      "latent_id": [
+        2,
+        1,
+        31
+      ],
+      "is_practice": false
+    },
+    "B2-02": {
+      "condition_id": "COND-4",
+      "task": "Task_B_seen",
+      "a": 3,
+      "b": 3,
+      "target": "A=3, B=3",
+      "latent_id": [
+        3,
+        3,
+        14
+      ],
+      "is_practice": false
+    },
+    "B2-03": {
+      "condition_id": "COND-4",
+      "task": "Task_C",
+      "a": 0,
+      "b": 1,
+      "target": "A=0, B=1",
+      "latent_id": [
+        0,
+        1,
+        16
+      ],
+      "is_practice": false
+    },
+    "B2-04": {
+      "condition_id": "COND-4",
+      "task": "Task_C",
+      "a": 0,
+      "b": 1,
+      "target": "A=0, B=1",
+      "latent_id": [
+        0,
+        1,
+        1
+      ],
+      "is_practice": false
+    },
+    "B3-01": {
+      "condition_id": "COND-1",
+      "task": "Task_C",
+      "a": 0,
+      "b": 1,
+      "target": "A=0, B=1",
+      "latent_id": [
+        0,
+        1,
+        9
+      ],
+      "is_practice": false
+    },
+    "B3-02": {
+      "condition_id": "COND-1",
+      "task": "Task_C",
+      "a": 0,
+      "b": 1,
+      "target": "A=0, B=1",
+      "latent_id": [
+        0,
+        1,
+        29
+      ],
+      "is_practice": false
+    },
+    "B4-01": {
+      "condition_id": "COND-4",
+      "task": "Task_C",
+      "a": 0,
+      "b": 1,
+      "target": "A=0, B=1",
+      "latent_id": [
+        0,
+        1,
+        9
+      ],
+      "is_practice": false
+    },
+    "B4-02": {
+      "condition_id": "COND-4",
+      "task": "Task_C",
+      "a": 0,
+      "b": 1,
+      "target": "A=0, B=1",
+      "latent_id": [
+        0,
+        1,
+        29
+      ],
+      "is_practice": false
+    }
+  }
+}

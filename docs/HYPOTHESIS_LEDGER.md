@@ -184,3 +184,8 @@
 - **`H-NEW-03R-OBS`（記憶・汎化分離、`C1BA2-P02`）**: **`SUPPORTED`**（`Qwen2.5-1.5B` `COND-1 K=32 Task A = 0.9750 >= 0.70`, `Task C = 0.5437`）。
 - **`C1BA2-P04`（対 `CTRL-06G` 非優越）**: **`SUPPORTED`**（`G_factorized = -0.4563` [`Qwen2.5-1.5B`], `-0.8688` [`SmolLM2-1.7B`]；`COND-1 - COND-2 = +0.4125 / +0.0906`）。
 - **`H-NEW-01`（対実人間 $O_0$ 比較）**: 引き続き `NOT_TESTED`（Cycle 1B-B 実人間パイロット待ち）。`H-NEW-03R-CAUSAL`: `DEFERRED`。
+
+### 5.10 Audit Addendum (`INDEPENDENT-CYCLE-1BA2` / `R09`, 2026-12-17)
+- **`H-NEW-02R`**: `SUPPORTED` → **`SUPPORTED_IN_TESTED_SCOPE`**（2 オープンウェイト LLM・推論専用範囲；非 LLM `CTRL-06G` も同方向に崩壊するため LLM 固有性未確立、`FALSIFY-A2-03: TRIGGERED_QUALITATIVELY`）。
+- **`H-NEW-03R-OBS`**: `SUPPORTED` → **`PARTIAL_SUPPORT`**（`C1BA2-P02` の記憶成功のみでは事前整合・非単調性 `K=16 > K=32` の十分検証にならないため）。
+- **`FALSIFY-A2-01`**: **`TRIGGERED`**（両 LLM とも `CTRL-06G` に対し非優越）。

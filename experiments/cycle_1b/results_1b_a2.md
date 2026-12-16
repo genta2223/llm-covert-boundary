@@ -82,3 +82,28 @@
 - **`C1BA2-P03`**（`H-NEW-02R` 両側検定）: **`SUPPORTED`**（`Qwen2.5-1.5B` で $|\Delta_L| = 0.5375 \ge 0.10$ かつ 95% t-CI `[0.3981, 0.6769]` が 0 を跨がない。`SmolLM2-1.7B` も `+0.0797`、`[0.0358, 0.1236]` で同方向有意）
 - **`C1BA2-P04`**: **`SUPPORTED`**（両モデルとも $G_{\mathrm{factorized}} \le 0$：`-0.4563`, `-0.8688` — 構造分解非 LLM 参照器 `CTRL-06G = 1.000` に対し非優越）
 - **反証条件チェック**: `FALSIFY-A2-01..03` いずれも未発動。
+
+---
+
+## 5. Audit Addendum (`INDEPENDENT-CYCLE-1BA2` / `R01–R08`, 2026-12-17)
+
+### 5.1 反証条件の正式訂正（`R02`）
+§4 末尾の「`FALSIFY-A2-01..03` いずれも未発動」は誤記であり、以下へ正式訂正する：
+- **`FALSIFY-A2-01`: `TRIGGERED`**（両 LLM とも構造分解非 LLM 参照器 `CTRL-06G = 1.000` に対し非優越：$G_{\mathrm{factorized}} = -0.4563, -0.8688$）。
+- **`FALSIFY-A2-03`: `TRIGGERED_QUALITATIVELY`**（非 LLM 参照器 `CTRL-06G` も `REP-1 -> REP-3` で同方向に崩壊しており、表現依存性は LLM 固有性として確立されていない）。
+
+### 5.2 生レコード 31,360 件完全性 ＆ Strict Exact Match 感度（`R01, R07`）
+- `results/cycle_1b/cycle1b_a2_raw_integrity_and_sensitivity.json`（`0.34s`）により、全 **31,360 / 31,360 件**で `field_mismatches = 0`, `duplicate_keys = 0`, `missing_token_counts = 0`, `sha256_match = True` を確認した。
+- **Strict Exact Match（前後空白除去後の完全一致）感度比較（$K=32$ `Task C` `COND-1 - COND-4`）**:
+  - `Qwen2.5-1.5B`: 差分レコード **`0 / 15,680`**（Regex `+0.5375 [0.3981, 0.6769]` vs Strict **`+0.5375 [0.3981, 0.6769]`** 完全一致）。
+  - `SmolLM2-1.7B`: 差分レコード **`5 / 15,680`**（Regex `+0.0797 [0.0358, 0.1236]` vs Strict **`+0.0813 [0.0405, 0.1220]`**、結論不変）。
+
+### 5.3 属性 `a` vs `b` 非対称性診断（`R04`）
+- `Qwen2.5-1.5B` `COND-1` ($K=32$ `Task C`): `both_ok = 0.544`, **`a_ok_b_err = 0.364`** 対 `a_err_b_ok = 0.033`（約 11 倍の非対称性、`pred_b` は `'3'` に偏り `219/640`）。
+- `SmolLM2-1.7B` `COND-1` ($K=32$ `Task C`): `both_ok = 0.131`, **`a_ok_b_err = 0.472`** 対 `a_err_b_ok = 0.163`（`pred_a` は `'1'` を極端に過少出力 `29/640`、`COND-4` では `1/640`）。
+
+### 5.4 解釈留保 ＆ 次回再現性方針（`R03, R05, R06, R08`）
+- **`R03`（`K=0` 事前整合留保）**: `Qwen2.5-1.5B` の `K=0 Task Z = 0.2859` は事前学習由来の 2 進表層記号読解の可能性があり、例示学習のみによる効果と混同しない。
+- **`R05`（非単調性）**: `Qwen2.5-1.5B` `COND-1 Task C` は `K=16 (0.6172) > K=32 (0.5437)` の非単調挙動を示した（長文コンテキストによる干渉の可能性）。
+- **`R06`（10 seed の意味）**: 本実験の 10 seed は同一固定重みモデル上での課題分割変動であり、モデル再学習シード変動ではない。
+- **`R08`（HF `revision` 固定方針）**: `transformers 5.24.1` 下で `hf_commit_hash = UNKNOWN` であったため、次回以降の推論スクリプトでは Hugging Face Hub の明示的 `revision` SHA を事前取得・固定指定する。
