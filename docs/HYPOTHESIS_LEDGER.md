@@ -167,3 +167,14 @@
 - **`H-CAL-02`** (`status: PROPOSED`, `observer_class: O1-Feature`, `security_source: なし`): 完全一致辞書記憶器 `CTRL-06B` は `K=16, 32` 全表現で `Task A = 1.000` かつ `Task C = 0.000` となり、記憶と組合せ汎化の分離を保証する（対応予測 `C1BA1R-P02`）。
 - **`H-CAL-03`** (`status: PROPOSED`, `observer_class: O1-Feature`, `security_source: なし`): 構造的事前知識を持つ参照器 `CTRL-06G` は `OUT-PAIR / OUT-INDEX` の `REP-1`（`K=32`）で `Task C >= 0.95` を達成し、同一潜在インスタンス上の対応差 `REP-1 - REP-3 >= 0.80` により実数線形分類器と $\mathrm{GF}(2)$ 線形の帰納バイアス不整合を確認する（対応予測 `C1BA1R-P03`）。
 - **`H-CAL-04`** (`status: PROPOSED`, `observer_class: O1-Feature`, `security_source: なし`): 閉集合 16 クラス分類器 `CTRL-06D`（LogReg）・`CTRL-06F`（MLP）は `K=32 REP-1` で `Task B-seen >= 0.80` かつ `Task C = 0.000` となり、閉集合制約を確認する（対応予測 `C1BA1R-P04`）。
+
+### 5.8 仮説定義・状態一本化表 (`INDEPENDENT-CYCLE-1BA1R` / `R08`, 2026-12-16)
+| ID | 区分 | 現在の公式状態 | 対象・検証フェーズ |
+|---|---|---|---|
+| `H-CAL-01..04` | 非 LLM 校正仮説 | `SUPPORTED` (Cycle 1B-A1R, 8/8 gates PASS) | CPU 非 LLM 自動校正完了 |
+| `H-NEW-01` | Cycle 1 原仮説 | `NOT_TESTED` (LLM/人間未実測) | Cycle 1B-A2 / 1B-B |
+| `H-NEW-02` / `H-NEW-02R` | 表現依存性仮説 | `NOT_TESTED` (LLM 実測待ち) | Cycle 1B-A2（`C1BA2-P03` 両側検定） |
+| `H-NEW-03` / `H-NEW-03R-OBS` | 例示数・観測関連性 | `NOT_TESTED` (LLM 実測待ち) | Cycle 1B-A2（`C1BA2-P02`） |
+| `H-NEW-03R-CAUSAL` | 因果介入仮説 | `DEFERRED` | Cycle 1B-C 以降 |
+| `H-NEW-04` | 認証参照実装支持 | `THEORETICALLY_SUPPORTED` | Cycle 1 機能検証範囲内 |
+| `H-NEW-05`, `H-NEW-06` | 非暗号認証破綻対照 | `NOT_DIRECTLY_TESTED` (参照 3 実装機能対照のみ) | Cycle 1 機能検証範囲内 |

@@ -60,3 +60,10 @@ $$\mathbb{E}[\mathrm{Acc}_{\mathrm{unseen}}] \le \frac{1}{N - d}$$
 
 ### 情報量の厳密区別（$H(M)$ vs $H(X)$）
 11 次元入力 $X = (\mathrm{core}_6(M), V_5)$ において、潜在メッセージ情報量は $H(M) = I(M; X) = 4\text{ bits}$ であり、入力全体のエントロピーは独立な nuisance $V_5$（5 bits）を含むため $H(X) = H(M) + H(V) = 9\text{ bits}$ である。`REP-1`, `REP-2`, `REP-3` で保存されるのは $H(M) = I(M; X) = 4\text{ bits}$ である。
+
+---
+
+## Addendum v0.4 (`INDEPENDENT-CYCLE-1BA1R` / `R01, R02, R03`, 2026-12-16)
+- **`R01`（固定置換 `REP-2` の扱い）**: `REP-2` は固定された公開全単射置換であるため、一様ランダム置換の期待上限 `0.25`（`Proposition C1BA-T1`）を実測上限へ直接適用しない（参考期待値としてのみ併記する）。
+- **`R02`（入力エントロピーの分布依存性）**: $H(X) = H(M) + H(V) = 9\text{ bits}$ は 16 クラス × 32 nuisance の独立一様母集団分布下での値である。各 seed の 256 件均衡評価集合（16 クラス × 各 16 インスタンス）の経験分布上では $H_{\mathrm{emp}}(X) = \log_2 256 = 8\text{ bits}$ である。
+- **`R03`（Theorem B1 確率的模倣の条件付き依存関係）**: 確率的復号器 $\mathrm{Dec}_B(T_{\mathrm{pub}}; r_B)$ の模倣成立には、乱数 $r_B$ の周辺分布 $\mathcal{D}_B$ の一致だけでなく、公開トランスクリプト $T_{\mathrm{pub}}$ が与えられた下での条件付き分布 $P(r_B \mid T_{\mathrm{pub}})$（通常は独立性）の一致も必要である。

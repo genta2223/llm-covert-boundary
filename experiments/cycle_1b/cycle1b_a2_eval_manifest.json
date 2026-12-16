@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A2",
+  "timestamp_utc": "2026-12-16T14:25:36.951766+00:00",
+  "source_a1r_results_sha256": "19d1d82e8a605144dc5479ffb21afeebea0ba4c3d3ff80de9ffdb7cc9b7025c4",
+  "prompts_compact_gz_path": "experiments/cycle_1b/cycle1b_a2_prompts_compact.json.gz",
+  "prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+  "prompts_compact_gz_bytes": 103708,
+  "prompts_uncompressed_json_sha256": "99d6d1109b5831386660557a2eddf95e408dcc10361ee947e974e53336ec5ec3",
+  "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+  ],
+  "K_values": [
+    0,
+    8,
+    16,
+    32
+  ],
+  "conditions": [
+    {
+      "id": "COND-1",
+      "rep": "REP-1",
+      "output_mode": "OUT-PAIR"
+    },
+    {
+      "id": "COND-2",
+      "rep": "REP-1",
+      "output_mode": "OUT-INDEX"
+    },
+    {
+      "id": "COND-3",
+      "rep": "REP-2",
+      "output_mode": "OUT-NOMINAL"
+    },
+    {
+      "id": "COND-4",
+      "rep": "REP-3",
+      "output_mode": "OUT-PAIR"
+    }
+  ],
+  "counts_by_condition_and_K": {
+    "COND-1": {
+      "K=0": 640,
+      "K=8": 1040,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-2": {
+      "K=0": 640,
+      "K=8": 1040,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-3": {
+      "K=0": 640,
+      "K=8": 1040,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-4": {
+      "K=0": 640,
+      "K=8": 1040,
+      "K=16": 1120,
+      "K=32": 1120
+    }
+  },
+  "total_eval_items_per_model": 15680,
+  "total_eval_items_2_models": 31360,
+  "ctrl06g_reference_summary": {
+    "COND-1_REP1_OUT_PAIR_K32_TaskC": 1.0,
+    "COND-1_REP1_OUT_PAIR_K16_TaskC": 0.9234375,
+    "COND-2_REP1_OUT_INDEX_K32_TaskC": 1.0,
+    "COND-3_REP2_OUT_NOMINAL_K32_TaskC": 0.0015625,
+    "COND-4_REP3_OUT_PAIR_K32_TaskC": 0.0
+  },
+  "neutral_prompt_contamination_check": {
+    "forbidden_tokens_checked": [
+      "REP-1",
+      "REP-2",
+      "REP-3",
+      "Task C",
+      "GF(2)",
+      "llm-covert-boundary"
+    ],
+    "hits_in_system_prompts": 0
+  }
+}
