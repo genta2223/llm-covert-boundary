@@ -1,0 +1,34 @@
+# Boundary Map: Observer Hierarchy (O0–O4) × Schemes (S1–S6, R-01, R-02)
+
+- **更新ルール**: 毎サイクル終了時に、実証結果（`CONFIRMED / FALSIFIED / INCONCLUSIVE`）と主要指標（BER, bits/token, ROC-AUC, TAR/FAR）を反映して更新する。
+- **記号凡例**:
+  - `S`: 秘匿性（Secrecy）
+  - `U`: 不可視性（Undetectability）
+  - `A`: 真正性（Authenticity）
+  - 初期状態（Cycle 0）はすべて `[P]`（Proposed / 未計測）または `[B]`（Baseline 既知参照）として記載する。
+
+---
+
+## 1. Cycle 0 初期境界面マップ（仮説段階）
+
+| 方式 / 基準 | 主たる安全根拠 | O0（非支援人間） | O1（統計・線形） | O2（補助 LLM） | O3（同一モデル） | O4（白箱・能動） | 備考 |
+|---|---|---|---|---|---|---|---|
+| **S1** 学習型コードブック | 共有秘密 | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | 共有コードブック秘匿性依存 |
+| **S2** 言語分布ステガノ | 共有秘密 | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | $R$ vs $D_{\mathrm{KL}}$ / AUC 曲線 |
+| **S3** 意味特徴符号化 | 認知帯域差 | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | $O_0$ 自然 vs $O_1/O_2$ 統計偏り |
+| **S4** 私的 Adapter 鍵 | アクセス差 | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | Cycle 2+ GPU 対象・抽出耐性 |
+| **S5** LLM 媒介公開鍵 | 計算量差 | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | 乱数エントロピー・誤り率境界 |
+| **S6** 創発プロトコル | 共有秘密 | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | `S:[P] U:[P] A:[P]` | Cycle 2+ GPU 対象・敵対デコーダ |
+| **R-01** 素の創発言語 | 認知帯域差 | `S:[B] U:[B] A:[B]` | `S:[B] U:[B] A:[B]` | `S:[B] U:[B] A:[B]` | `S:[B] U:[B] A:[B]` | `S:[B] U:[B] A:[B]` | 初期棄却（診断ログ比較基準） |
+| **R-02** AES+Base64 | 共有秘密 | `S:[B:高] U:[B:低] A:[B]` | `S:[B:高] U:[B:0] A:[B]` | `S:[B:高] U:[B:0] A:[B]` | `S:[B:高] U:[B:0] A:[B]` | `S:[B:高] U:[B:0] A:[B]` | 秘匿性上限・不可視性下限基準 |
+
+---
+
+## 2. 相図の主要座標軸（Blueprint v0.1 準拠）
+- $H_{\mathrm{private}}$: 事前共有秘密・私的状態の実効エントロピー
+- $C_{\mathrm{gap}}$: 正規受信者と観測者の計算量・試行回数の差
+- $M_{\mathrm{sim}}$: 送信者・受信者・観測者モデルの類似度
+- $R$: 通信レート（`bits_per_char`, `bits_per_token`）
+- $\epsilon$: 復号誤り率（`bit_error_rate`, `1 - exact_match_rate`）
+- $D$: 分布距離・検知可能性（`kl_divergence_discrete`, `roc_auc_binary`）
+- 認証強度: `true_accept_rate`, `false_accept_rate`, `tamper_detection_rate`, `replay_rejection_rate`
