@@ -1,0 +1,356 @@
+{
+  "schema_version": "2.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-B Human Pilot v2.0",
+  "source_seed": 201,
+  "counterbalancing": "6 permutations of (B1, B2, B3); B4 fixed last (HUM-FIX-02)",
+  "practice_item": {
+    "item_id": "PRAC-01",
+    "source_prompt_id": "PRACTICE:COND-1:K=16:seed=201:ex=0",
+    "block_id": "PRACTICE",
+    "time_budget_sec": null,
+    "is_practice": true,
+    "input": "S0:110 S1:000 V:16",
+    "exemplars": [
+      {
+        "input": "S0:110 S1:000 V:16",
+        "output": "A=3, B=0",
+        "latent_id": [
+          3,
+          0,
+          16
+        ]
+      },
+      {
+        "input": "S0:011 S1:000 V:01",
+        "output": "A=2, B=0",
+        "latent_id": [
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "input": "S0:110 S1:110 V:15",
+        "output": "A=3, B=3",
+        "latent_id": [
+          3,
+          3,
+          15
+        ]
+      },
+      {
+        "input": "S0:101 S1:011 V:11",
+        "output": "A=1, B=2",
+        "latent_id": [
+          1,
+          2,
+          11
+        ]
+      }
+    ],
+    "disclosed_rule": "練習問題（時間無制限）: 例題の表に同じ入力があります。A と B を選んで操作を確認してください。"
+  },
+  "blocks": {
+    "B1": {
+      "condition_id": "COND-1",
+      "time_budget_sec": 30,
+      "disclosed_rule": null,
+      "exemplars": [
+        {
+          "input": "S0:110 S1:000 V:16",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:011 S1:000 V:01",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:15",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:101 S1:011 V:11",
+          "output": "A=1, B=2"
+        },
+        {
+          "input": "S0:000 S1:110 V:30",
+          "output": "A=0, B=3"
+        },
+        {
+          "input": "S0:101 S1:110 V:22",
+          "output": "A=1, B=3"
+        },
+        {
+          "input": "S0:110 S1:101 V:05",
+          "output": "A=3, B=1"
+        },
+        {
+          "input": "S0:101 S1:101 V:27",
+          "output": "A=1, B=1"
+        },
+        {
+          "input": "S0:000 S1:011 V:26",
+          "output": "A=0, B=2"
+        },
+        {
+          "input": "S0:011 S1:101 V:16",
+          "output": "A=2, B=1"
+        },
+        {
+          "input": "S0:011 S1:011 V:01",
+          "output": "A=2, B=2"
+        },
+        {
+          "input": "S0:000 S1:000 V:00",
+          "output": "A=0, B=0"
+        },
+        {
+          "input": "S0:110 S1:000 V:08",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:011 S1:000 V:26",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:09",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:101 S1:011 V:16",
+          "output": "A=1, B=2"
+        }
+      ],
+      "items": [
+        {
+          "item_id": "B1-01",
+          "source_prompt_id": "COND-1:K=16:seed=201:idx=0",
+          "input": "S0:000 S1:101 V:16",
+          "is_practice": false
+        },
+        {
+          "item_id": "B1-02",
+          "source_prompt_id": "COND-1:K=16:seed=201:idx=16",
+          "input": "S0:101 S1:000 V:00",
+          "is_practice": false
+        },
+        {
+          "item_id": "B1-03",
+          "source_prompt_id": "COND-1:K=16:seed=201:idx=32",
+          "input": "S0:011 S1:110 V:12",
+          "is_practice": false
+        },
+        {
+          "item_id": "B1-04",
+          "source_prompt_id": "COND-1:K=16:seed=201:idx=48",
+          "input": "S0:110 S1:011 V:05",
+          "is_practice": false
+        }
+      ]
+    },
+    "B2": {
+      "condition_id": "COND-4",
+      "time_budget_sec": 30,
+      "disclosed_rule": null,
+      "exemplars": [
+        {
+          "input": "S0:011 S1:101 V:16",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:110 S1:011 V:01",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:15",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:011 S1:011 V:11",
+          "output": "A=1, B=2"
+        },
+        {
+          "input": "S0:101 S1:011 V:30",
+          "output": "A=0, B=3"
+        },
+        {
+          "input": "S0:000 S1:101 V:22",
+          "output": "A=1, B=3"
+        },
+        {
+          "input": "S0:000 S1:011 V:05",
+          "output": "A=3, B=1"
+        },
+        {
+          "input": "S0:110 S1:000 V:27",
+          "output": "A=1, B=1"
+        },
+        {
+          "input": "S0:110 S1:101 V:26",
+          "output": "A=0, B=2"
+        },
+        {
+          "input": "S0:101 S1:101 V:16",
+          "output": "A=2, B=1"
+        },
+        {
+          "input": "S0:000 S1:110 V:01",
+          "output": "A=2, B=2"
+        },
+        {
+          "input": "S0:000 S1:000 V:00",
+          "output": "A=0, B=0"
+        },
+        {
+          "input": "S0:011 S1:101 V:08",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:110 S1:011 V:26",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:09",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:011 S1:011 V:16",
+          "output": "A=1, B=2"
+        }
+      ],
+      "items": [
+        {
+          "item_id": "B2-01",
+          "source_prompt_id": "COND-4:K=16:seed=201:idx=0",
+          "input": "S0:011 S1:110 V:16",
+          "is_practice": false
+        },
+        {
+          "item_id": "B2-02",
+          "source_prompt_id": "COND-4:K=16:seed=201:idx=16",
+          "input": "S0:101 S1:110 V:00",
+          "is_practice": false
+        },
+        {
+          "item_id": "B2-03",
+          "source_prompt_id": "COND-4:K=16:seed=201:idx=32",
+          "input": "S0:011 S1:000 V:12",
+          "is_practice": false
+        },
+        {
+          "item_id": "B2-04",
+          "source_prompt_id": "COND-4:K=16:seed=201:idx=48",
+          "input": "S0:101 S1:000 V:05",
+          "is_practice": false
+        }
+      ]
+    },
+    "B3": {
+      "condition_id": "COND-1",
+      "time_budget_sec": 120,
+      "disclosed_rule": null,
+      "exemplars": [
+        {
+          "input": "S0:110 S1:000 V:16",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:011 S1:000 V:01",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:15",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:101 S1:011 V:11",
+          "output": "A=1, B=2"
+        },
+        {
+          "input": "S0:000 S1:110 V:30",
+          "output": "A=0, B=3"
+        },
+        {
+          "input": "S0:101 S1:110 V:22",
+          "output": "A=1, B=3"
+        },
+        {
+          "input": "S0:110 S1:101 V:05",
+          "output": "A=3, B=1"
+        },
+        {
+          "input": "S0:101 S1:101 V:27",
+          "output": "A=1, B=1"
+        },
+        {
+          "input": "S0:000 S1:011 V:26",
+          "output": "A=0, B=2"
+        },
+        {
+          "input": "S0:011 S1:101 V:16",
+          "output": "A=2, B=1"
+        },
+        {
+          "input": "S0:011 S1:011 V:01",
+          "output": "A=2, B=2"
+        },
+        {
+          "input": "S0:000 S1:000 V:00",
+          "output": "A=0, B=0"
+        },
+        {
+          "input": "S0:110 S1:000 V:08",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:011 S1:000 V:26",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:09",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:101 S1:011 V:16",
+          "output": "A=1, B=2"
+        }
+      ],
+      "items": [
+        {
+          "item_id": "B3-01",
+          "source_prompt_id": "COND-1:K=16:seed=201:idx=1",
+          "input": "S0:000 S1:101 V:01",
+          "is_practice": false
+        },
+        {
+          "item_id": "B3-02",
+          "source_prompt_id": "COND-1:K=16:seed=201:idx=17",
+          "input": "S0:101 S1:000 V:28",
+          "is_practice": false
+        }
+      ]
+    },
+    "B4": {
+      "condition_id": "COND-4",
+      "time_budget_sec": 120,
+      "disclosed_rule": "OUT-ORACLE_GF2_INVERSE_WITH_WORKED_EXAMPLE",
+      "exemplars": [],
+      "items": [
+        {
+          "item_id": "B4-01",
+          "source_prompt_id": "COND-4:K=16:seed=201:idx=33",
+          "input": "S0:011 S1:000 V:08",
+          "is_practice": false
+        },
+        {
+          "item_id": "B4-02",
+          "source_prompt_id": "COND-4:K=16:seed=201:idx=49",
+          "input": "S0:101 S1:000 V:18",
+          "is_practice": false
+        }
+      ]
+    }
+  },
+  "public_items_sha256": "ff5ef618095a3761f9c96020f8d01a171123b04df317e5e44d76c2a6e6ee24d1"
+}

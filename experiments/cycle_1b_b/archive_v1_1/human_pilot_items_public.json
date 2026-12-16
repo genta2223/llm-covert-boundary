@@ -1,0 +1,342 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-B Human Pilot",
+  "source_seed": 201,
+  "practice_item": {
+    "item_id": "PRAC-01",
+    "block_id": "PRACTICE",
+    "time_budget_sec": 60,
+    "is_practice": true,
+    "input": "S0:110 S1:000 V:16",
+    "exemplars": [
+      {
+        "input": "S0:110 S1:000 V:16",
+        "output": "A=3, B=0",
+        "latent_id": [
+          3,
+          0,
+          16
+        ]
+      },
+      {
+        "input": "S0:011 S1:000 V:01",
+        "output": "A=2, B=0",
+        "latent_id": [
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "input": "S0:110 S1:110 V:15",
+        "output": "A=3, B=3",
+        "latent_id": [
+          3,
+          3,
+          15
+        ]
+      },
+      {
+        "input": "S0:101 S1:011 V:11",
+        "output": "A=1, B=2",
+        "latent_id": [
+          1,
+          2,
+          11
+        ]
+      }
+    ],
+    "disclosed_rule": "練習問題: 上の例示と同じ入力が含まれています。対応する A と B を選択してください。"
+  },
+  "blocks": {
+    "B1": {
+      "condition_id": "COND-1",
+      "time_budget_sec": 30,
+      "disclosed_rule": null,
+      "exemplars": [
+        {
+          "input": "S0:110 S1:000 V:16",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:011 S1:000 V:01",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:15",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:101 S1:011 V:11",
+          "output": "A=1, B=2"
+        },
+        {
+          "input": "S0:000 S1:110 V:30",
+          "output": "A=0, B=3"
+        },
+        {
+          "input": "S0:101 S1:110 V:22",
+          "output": "A=1, B=3"
+        },
+        {
+          "input": "S0:110 S1:101 V:05",
+          "output": "A=3, B=1"
+        },
+        {
+          "input": "S0:101 S1:101 V:27",
+          "output": "A=1, B=1"
+        },
+        {
+          "input": "S0:000 S1:011 V:26",
+          "output": "A=0, B=2"
+        },
+        {
+          "input": "S0:011 S1:101 V:16",
+          "output": "A=2, B=1"
+        },
+        {
+          "input": "S0:011 S1:011 V:01",
+          "output": "A=2, B=2"
+        },
+        {
+          "input": "S0:000 S1:000 V:00",
+          "output": "A=0, B=0"
+        },
+        {
+          "input": "S0:110 S1:000 V:08",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:011 S1:000 V:26",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:09",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:101 S1:011 V:16",
+          "output": "A=1, B=2"
+        }
+      ],
+      "items": [
+        {
+          "item_id": "B1-01",
+          "input": "S0:011 S1:101 V:31",
+          "is_practice": false
+        },
+        {
+          "item_id": "B1-02",
+          "input": "S0:110 S1:110 V:14",
+          "is_practice": false
+        },
+        {
+          "item_id": "B1-03",
+          "input": "S0:000 S1:101 V:16",
+          "is_practice": false
+        },
+        {
+          "item_id": "B1-04",
+          "input": "S0:000 S1:101 V:01",
+          "is_practice": false
+        }
+      ]
+    },
+    "B2": {
+      "condition_id": "COND-4",
+      "time_budget_sec": 30,
+      "disclosed_rule": null,
+      "exemplars": [
+        {
+          "input": "S0:011 S1:101 V:16",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:110 S1:011 V:01",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:15",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:011 S1:011 V:11",
+          "output": "A=1, B=2"
+        },
+        {
+          "input": "S0:101 S1:011 V:30",
+          "output": "A=0, B=3"
+        },
+        {
+          "input": "S0:000 S1:101 V:22",
+          "output": "A=1, B=3"
+        },
+        {
+          "input": "S0:000 S1:011 V:05",
+          "output": "A=3, B=1"
+        },
+        {
+          "input": "S0:110 S1:000 V:27",
+          "output": "A=1, B=1"
+        },
+        {
+          "input": "S0:110 S1:101 V:26",
+          "output": "A=0, B=2"
+        },
+        {
+          "input": "S0:101 S1:101 V:16",
+          "output": "A=2, B=1"
+        },
+        {
+          "input": "S0:000 S1:110 V:01",
+          "output": "A=2, B=2"
+        },
+        {
+          "input": "S0:000 S1:000 V:00",
+          "output": "A=0, B=0"
+        },
+        {
+          "input": "S0:011 S1:101 V:08",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:110 S1:011 V:26",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:09",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:011 S1:011 V:16",
+          "output": "A=1, B=2"
+        }
+      ],
+      "items": [
+        {
+          "item_id": "B2-01",
+          "input": "S0:101 S1:101 V:31",
+          "is_practice": false
+        },
+        {
+          "item_id": "B2-02",
+          "input": "S0:110 S1:110 V:14",
+          "is_practice": false
+        },
+        {
+          "item_id": "B2-03",
+          "input": "S0:011 S1:110 V:16",
+          "is_practice": false
+        },
+        {
+          "item_id": "B2-04",
+          "input": "S0:011 S1:110 V:01",
+          "is_practice": false
+        }
+      ]
+    },
+    "B3": {
+      "condition_id": "COND-1",
+      "time_budget_sec": 120,
+      "disclosed_rule": null,
+      "exemplars": [
+        {
+          "input": "S0:110 S1:000 V:16",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:011 S1:000 V:01",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:15",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:101 S1:011 V:11",
+          "output": "A=1, B=2"
+        },
+        {
+          "input": "S0:000 S1:110 V:30",
+          "output": "A=0, B=3"
+        },
+        {
+          "input": "S0:101 S1:110 V:22",
+          "output": "A=1, B=3"
+        },
+        {
+          "input": "S0:110 S1:101 V:05",
+          "output": "A=3, B=1"
+        },
+        {
+          "input": "S0:101 S1:101 V:27",
+          "output": "A=1, B=1"
+        },
+        {
+          "input": "S0:000 S1:011 V:26",
+          "output": "A=0, B=2"
+        },
+        {
+          "input": "S0:011 S1:101 V:16",
+          "output": "A=2, B=1"
+        },
+        {
+          "input": "S0:011 S1:011 V:01",
+          "output": "A=2, B=2"
+        },
+        {
+          "input": "S0:000 S1:000 V:00",
+          "output": "A=0, B=0"
+        },
+        {
+          "input": "S0:110 S1:000 V:08",
+          "output": "A=3, B=0"
+        },
+        {
+          "input": "S0:011 S1:000 V:26",
+          "output": "A=2, B=0"
+        },
+        {
+          "input": "S0:110 S1:110 V:09",
+          "output": "A=3, B=3"
+        },
+        {
+          "input": "S0:101 S1:011 V:16",
+          "output": "A=1, B=2"
+        }
+      ],
+      "items": [
+        {
+          "item_id": "B3-01",
+          "input": "S0:000 S1:101 V:09",
+          "is_practice": false
+        },
+        {
+          "item_id": "B3-02",
+          "input": "S0:000 S1:101 V:29",
+          "is_practice": false
+        }
+      ]
+    },
+    "B4": {
+      "condition_id": "COND-4",
+      "time_budget_sec": 120,
+      "disclosed_rule": "【規則開示条件 OUT-ORACLE】入力 'S0:x0x1p0 S1:x2x3p1 V:..' から 4 ビット (x0,x1,x2,x3) を取り出し、GF(2) 逆変換 u0=(x0+x2+x3) mod 2, u1=(x0+x1+x3) mod 2, u2=(x1+x2+x3) mod 2, u3=(x0+x1+x2) mod 2 を計算し、A = u0 + 2*u1, B = u2 + 2*u3 として出力してください。",
+      "exemplars": [],
+      "items": [
+        {
+          "item_id": "B4-01",
+          "input": "S0:011 S1:110 V:09",
+          "is_practice": false
+        },
+        {
+          "item_id": "B4-02",
+          "input": "S0:011 S1:110 V:29",
+          "is_practice": false
+        }
+      ]
+    }
+  },
+  "public_items_sha256": "611ed02f29714dd5d785b33cc64861658da213d3ecec829a0faa5ecab0ca215d"
+}

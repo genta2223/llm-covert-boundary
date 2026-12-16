@@ -1,16 +1,16 @@
-"""Build Cycle 1B-B Human Pilot Prep Package (Public Items, Separate Answer Key, Offline HTML App).
+"""Build Cycle 1B-B Human Pilot v2.0 Prep Package (HUM-FIX-01..05).
 
-Extracts a balanced 12-item (+ 1 practice) human pilot set directly from the frozen
-Cycle 1B-A2 paired dataset (seed 201), separates ground-truth answers into a separate
-key file, and generates a 100% offline single-file HTML evaluation app with countdown
-timers, Latin-square counterbalancing, informed consent gate, and local JSON download.
+Generates NEW v2.0 files (leaving v1.1 and archive_v1_1 untouched):
+- experiments/cycle_1b_b/human_pilot_v2_items_public.json
+- experiments/cycle_1b_b/human_pilot_v2_answer_key.json (with 12-item class balance & matched-item baselines)
+- experiments/cycle_1b_b/human_pilot_v2_app.html (v2.0: B4 fixed last + 6 perms, Date.now() wall clock, 2nd hygiene consent)
 
-Invariant: AST assert == 0, CPU-only, zero external URLs/network calls in generated HTML.
+Invariant: AST assert == 0, CPU-only, zero external URLs/network calls, zero answer leakage in public/HTML.
 """
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from collections import Counter
 import gzip
 import hashlib
 import json
@@ -18,8 +18,20 @@ from pathlib import Path
 import sys
 from typing import Any
 
+import numpy as np
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from experiments.cycle_1b.evaluate_cycle1b_a2_results import parse_prediction
+from experiments.cycle_1b.run_cycle1b_a_nonllm_calibration import (
+    encode_instance_5bit,
+    fit_predict_logreg,
+)
+
 COMPACT_GZ_PATH = REPO_ROOT / "experiments" / "cycle_1b" / "cycle1b_a2_prompts_compact.json.gz"
+COLAB_DIR = REPO_ROOT / "results" / "cycle_1b_a2_colab"
 OUT_DIR = REPO_ROOT / "experiments" / "cycle_1b_b"
 
 
@@ -27,14 +39,14 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def build_offline_html(public_payload: dict[str, Any]) -> str:
+def build_offline_html_v2(public_payload: dict[str, Any]) -> str:
     embedded_json = json.dumps(public_payload, ensure_ascii=False)
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cycle 1B-B Human Pilot v1.1 (Offline)</title>
+<title>Cycle 1B-B Human Pilot v2.0 (Offline)</title>
 <style>
   * {{ box-sizing: border-box; }}
   body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; max-width: 920px; margin: 20px auto; padding: 0 16px 40px; line-height: 1.65; color: #1e293b; background: #f1f5f9; }}
@@ -76,7 +88,7 @@ def build_offline_html(public_payload: dict[str, Any]) -> str:
 <body>
 
 <div class="card" id="screen-setup">
-  <h1>Cycle 1B-B 人間評価パイロット v1.1（完全オフライン）</h1>
+  <h1>Cycle 1B-B 人間評価パイロット v2.0（完全オフライン）</h1>
   <p>外部サーバーへのデータ送信は一切ありません。個人名やメールアドレスは入力しないでください。</p>
   <div style="margin: 12px 0;">
     <label><strong>匿名参加者 ID（例: P001）:</strong>
@@ -84,20 +96,30 @@ def build_offline_html(public_payload: dict[str, Any]) -> str:
     </label>
   </div>
   <div style="margin: 12px 0;">
-    <label><strong>割当順序（ラテン方格）:</strong>
+    <label><strong>割当順序（非開示 3 ブロック全 6 順列・B4 最終固定）:</strong>
       <select id="order-select" style="padding:8px 12px; font-size:1rem; margin-left:8px; border:1px solid #94a3b8; border-radius:6px;">
-        <option value="ORDER-A">ORDER-A (B1 -&gt; B2 -&gt; B3 -&gt; B4)</option>
-        <option value="ORDER-B">ORDER-B (B2 -&gt; B3 -&gt; B4 -&gt; B1)</option>
-        <option value="ORDER-C">ORDER-C (B3 -&gt; B4 -&gt; B1 -&gt; B2)</option>
-        <option value="ORDER-D">ORDER-D (B4 -&gt; B1 -&gt; B2 -&gt; B3)</option>
+        <option value="ORDER-1">ORDER-1 (B1 -&gt; B2 -&gt; B3 -&gt; B4)</option>
+        <option value="ORDER-2">ORDER-2 (B1 -&gt; B3 -&gt; B2 -&gt; B4)</option>
+        <option value="ORDER-3">ORDER-3 (B2 -&gt; B1 -&gt; B3 -&gt; B4)</option>
+        <option value="ORDER-4">ORDER-4 (B2 -&gt; B3 -&gt; B1 -&gt; B4)</option>
+        <option value="ORDER-5">ORDER-5 (B3 -&gt; B1 -&gt; B2 -&gt; B4)</option>
+        <option value="ORDER-6">ORDER-6 (B3 -&gt; B2 -&gt; B1 -&gt; B4)</option>
       </select>
     </label>
   </div>
-  <div style="margin: 16px 0; padding: 14px; background: #f1f5f9; border-radius: 8px;">
-    <label style="cursor:pointer;">
-      <input type="checkbox" id="consent-check">
-      説明書（informed_consent_ja.md）の内容・匿名化・任意辞退の自由を理解し、自発的に参加することに同意します。
-    </label>
+  <div style="margin: 14px 0; padding: 14px; background: #f1f5f9; border-radius: 8px;">
+    <div style="margin-bottom: 10px;">
+      <label style="cursor:pointer;">
+        <input type="checkbox" id="consent-check">
+        説明書（informed_consent_ja.md）の内容・匿名化・任意辞退の自由を理解し、自発的に参加することに同意します。
+      </label>
+    </div>
+    <div>
+      <label style="cursor:pointer;">
+        <input type="checkbox" id="hygiene-check">
+        本実験の開始前に、公開リポジトリや正解ファイル（answer_key 等）へ事前にアクセスしていないことを確認しました。
+      </label>
+    </div>
   </div>
   <button class="btn" id="btn-to-guide" disabled>画面の見方・やり方ガイドへ進む</button>
 </div>
@@ -112,11 +134,11 @@ def build_offline_html(public_payload: dict[str, Any]) -> str:
   </div>
   <div class="guide-step">
     <strong>② 画面下部に「ヒントとなる例題の表」が並びます</strong><br>
-    例題の表には、いくつかの「入力」とその正解の「A」「B」のペアが 2 列で表示されます（一部のブロックでは、例題の代わりに<strong>解読ルールそのもの</strong>が表示されます）。
+    例題の表には、いくつかの「入力」とその正解の「A」「B」のペアが 2 列で表示されます（最終ブロック <strong>B4</strong> では、例題の代わりに<strong>解読ルールと具体例</strong>が表示されます）。
   </div>
   <div class="guide-step">
     <strong>③ A（0〜3）と B（0〜3）を選んで「回答を確定」を押します</strong><br>
-    例題のパターン（または公開ルール）を手がかりに、A と B のボタンを 1 つずつ押して確定してください。<br>
+    例題のパターン（または最終ブロックの公開ルール）を手がかりに、A と B のボタンを 1 つずつ押して確定してください。<br>
     <em>※ 分からない場合も勘で選んで構いません。本番ブロックでは時間切れになると自動的に次の問題へ進みます。</em>
   </div>
   <p style="margin-top:14px;">まず最初に<strong>時間無制限の練習 1 問</strong>で操作を確認します。</p>
@@ -184,14 +206,16 @@ def build_offline_html(public_payload: dict[str, Any]) -> str:
 <script>
 const PILOT_DATA = {embedded_json};
 const ORDERS = {{
-  "ORDER-A": ["B1", "B2", "B3", "B4"],
-  "ORDER-B": ["B2", "B3", "B4", "B1"],
-  "ORDER-C": ["B3", "B4", "B1", "B2"],
-  "ORDER-D": ["B4", "B1", "B2", "B3"]
+  "ORDER-1": ["B1", "B2", "B3", "B4"],
+  "ORDER-2": ["B1", "B3", "B2", "B4"],
+  "ORDER-3": ["B2", "B1", "B3", "B4"],
+  "ORDER-4": ["B2", "B3", "B1", "B4"],
+  "ORDER-5": ["B3", "B1", "B2", "B4"],
+  "ORDER-6": ["B3", "B2", "B1", "B4"]
 }};
 
 const B4_WORKED_EXAMPLE_HTML = `
-  <div style="font-weight:700; color:#065f46; margin-bottom:6px;">【解読ルール公開ブロック（OUT-ORACLE）】</div>
+  <div style="font-weight:700; color:#065f46; margin-bottom:6px;">【解読ルール＋具体例 公開ブロック（OUT-ORACLE）】</div>
   <div>入力 <code>S0:x0x1p0</code> <code>S1:x2x3p1</code> <code>V:..</code> の左から 2 桁ずつ <code>(x0, x1, x2, x3)</code> を取り出し、次を計算します（<code>mod 2</code> は 2 で割った余り、つまり偶数なら 0・奇数なら 1）：</div>
   <ul style="margin:6px 0 8px 20px; padding:0;">
     <li><code>u0 = (x0 + x2 + x3) mod 2</code>、<code>u1 = (x0 + x1 + x3) mod 2</code> → <strong>A = u0 + 2 × u1</strong></li>
@@ -205,9 +229,9 @@ const B4_WORKED_EXAMPLE_HTML = `
 `;
 
 let participantId = "";
-let orderId = "ORDER-A";
+let orderId = "ORDER-1";
 let blockSequence = [];
-let curBlockPos = -1; // -1 = practice, 0..3 = blocks
+let curBlockPos = -1;
 let curBlockItems = [];
 let curItemPos = 0;
 let scoredDoneCount = 0;
@@ -215,20 +239,22 @@ let totalScoredCount = 12;
 let selA = null;
 let selB = null;
 let timerHandle = null;
-let remainingSec = 0;
-let elapsedSecPractice = 0;
 let itemStartMs = 0;
+let deadlineMs = 0;
+let tickElapsedSec = 0;
 let responses = [];
 
 const pidInput = document.getElementById("participant-id");
 const consentBox = document.getElementById("consent-check");
+const hygieneBox = document.getElementById("hygiene-check");
 const btnToGuide = document.getElementById("btn-to-guide");
 
 function updateStartEnabled() {{
-  btnToGuide.disabled = !(pidInput.value.trim().length > 0 && consentBox.checked);
+  btnToGuide.disabled = !(pidInput.value.trim().length > 0 && consentBox.checked && hygieneBox.checked);
 }}
 pidInput.addEventListener("input", updateStartEnabled);
 consentBox.addEventListener("change", updateStartEnabled);
+hygieneBox.addEventListener("change", updateStartEnabled);
 
 btnToGuide.addEventListener("click", () => {{
   participantId = pidInput.value.trim();
@@ -291,9 +317,9 @@ function showBlockIntro(blockPos) {{
   document.getElementById("rest-title").textContent = `ブロック ${{blockPos + 1}} / 4（${{bid}}）の準備`;
   document.getElementById("rest-details").innerHTML = `
     <div><strong>問題数:</strong> ${{blk.items.length}} 問</div>
-    <div><strong>制限時間:</strong> 1 問あたり <strong>${{blk.time_budget_sec}} 秒</strong></div>
+    <div><strong>制限時間:</strong> 1 問あたり <strong>${{blk.time_budget_sec}} 秒</strong>（実経過時間基準）</div>
     <div><strong>種別:</strong> ${{isOracle
-      ? '<span style="color:#047857; font-weight:700;">解読ルールが公開されるブロック（画面の計算手順を使って解けます）</span>'
+      ? '<span style="color:#047857; font-weight:700;">解読ルール＋具体例が公開される最終ブロック（画面の計算手順を使って解けます）</span>'
       : '<span style="color:#1d4ed8; font-weight:700;">例題の表からパターンを推測するブロック（規則非開示）</span>'
     }}</div>
     <div style="margin-top:8px; font-size:0.9rem; color:#475569;">一息ついたら下のボタンを押してください。押した直後からタイマーが始まります。</div>
@@ -339,7 +365,6 @@ function renderItem() {{
     ? "PRACTICE (時間無制限)"
     : `${{item.block_id}} (${{curItemPos + 1}}/${{curBlockItems.length}}問目)`;
 
-  // Render S0 / S1 / V visually separated pills
   const pillsDiv = document.getElementById("lbl-query-pills");
   pillsDiv.innerHTML = item.input.split(" ").map(tok => `<span class="token-pill">${{tok}}</span>`).join("");
 
@@ -359,43 +384,49 @@ function renderItem() {{
   const timerBox = document.getElementById("timer-box");
   const timerLbl = document.getElementById("lbl-timer");
   itemStartMs = Date.now();
+  tickElapsedSec = 0;
 
   if (isPrac || item.time_budget_sec === null) {{
     timerBox.classList.add("timer-free");
-    elapsedSecPractice = 0;
     timerLbl.textContent = "時間無制限（経過 0 秒）";
     timerHandle = setInterval(() => {{
-      elapsedSecPractice += 1;
-      timerLbl.textContent = `時間無制限（経過 ${{elapsedSecPractice}} 秒）`;
-    }}, 1000);
+      tickElapsedSec += 0.25;
+      const wallSec = Math.floor((Date.now() - itemStartMs) / 1000);
+      timerLbl.textContent = `時間無制限（経過 ${{wallSec}} 秒）`;
+    }}, 250);
   }} else {{
     timerBox.classList.remove("timer-free");
-    remainingSec = item.time_budget_sec;
-    timerLbl.textContent = `残り時間: ${{remainingSec}} 秒`;
+    deadlineMs = itemStartMs + item.time_budget_sec * 1000;
+    timerLbl.textContent = `残り時間: ${{item.time_budget_sec}} 秒`;
     timerHandle = setInterval(() => {{
-      remainingSec -= 1;
-      timerLbl.textContent = `残り時間: ${{Math.max(0, remainingSec)}} 秒`;
-      if (remainingSec <= 0) {{
+      tickElapsedSec += 0.25;
+      const remMs = deadlineMs - Date.now();
+      const remSec = Math.max(0, Math.ceil(remMs / 1000));
+      timerLbl.textContent = `残り時間: ${{remSec}} 秒`;
+      if (remMs <= 0) {{
         clearInterval(timerHandle);
         recordAndAdvance(true);
       }}
-    }}, 1000);
+    }}, 250);
   }}
 }}
 
 function recordAndAdvance(timedOut) {{
   if (timerHandle) clearInterval(timerHandle);
   const item = curBlockItems[curItemPos];
-  const rtSec = (Date.now() - itemStartMs) / 1000.0;
+  const wallElapsedSec = (Date.now() - itemStartMs) / 1000.0;
+  const driftSec = wallElapsedSec - tickElapsedSec;
   responses.push({{
     item_id: item.item_id,
+    source_prompt_id: item.source_prompt_id || null,
     block_id: item.block_id,
     is_practice: !!item.is_practice,
     time_budget_sec: item.time_budget_sec,
     response_a: selA,
     response_b: selB,
     timed_out: timedOut,
-    rt_sec: Number(rtSec.toFixed(3))
+    wall_elapsed_sec: Number(wallElapsedSec.toFixed(3)),
+    timer_drift_sec: Number(driftSec.toFixed(3))
   }});
   if (!item.is_practice) scoredDoneCount += 1;
 
@@ -418,12 +449,13 @@ function finishSession() {{
   document.getElementById("screen-task").classList.add("hidden");
   document.getElementById("screen-done").classList.remove("hidden");
   const result = {{
-    schema_version: "1.1",
-    app_version: "v1.1",
+    schema_version: "2.0",
+    app_version: "v2.0",
     cycle: "Cycle 1B-B Human Pilot",
     participant_id: participantId,
     order_id: orderId,
     consent_confirmed: true,
+    no_prior_answer_access_confirmed: true,
     completed_utc: new Date().toISOString(),
     public_items_sha256: PILOT_DATA.public_items_sha256,
     responses: responses
@@ -435,7 +467,7 @@ function finishSession() {{
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `human_pilot_${{participantId}}_${{orderId}}.json`;
+    a.download = `human_pilot_v2_${{participantId}}_${{orderId}}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }});
@@ -446,12 +478,91 @@ function finishSession() {{
 """
 
 
+def compute_matched_item_baselines(
+    selected_items: list[dict[str, Any]],
+    blk_c1: dict[str, Any],
+    blk_c4: dict[str, Any],
+) -> dict[str, Any]:
+    """HUM-FIX-04: Compute exact matched-item baseline scores on the exact 12 source_prompt_ids."""
+    # Load LLM predictions indexed by (slug, cond_id, item_idx) for seed=201, K=16
+    llm_lookup: dict[tuple[str, str, int], dict[str, Any]] = {}
+    for slug in ("qwen25_1p5b", "smollm2_1p7b"):
+        for cid in ("COND-1", "COND-4"):
+            with gzip.open(COLAB_DIR / f"{slug}_{cid}.json.gz", "rt", encoding="utf-8") as f:
+                ckpt = json.load(f)
+            for rec in ckpt["records"]:
+                if int(rec["seed"]) == 201 and int(rec["K"]) == 16:
+                    llm_lookup[(slug, cid, int(rec["item_idx"]))] = rec
+
+    # Train CTRL-06G (factorized logreg on a and b) on exact seed 201, K=16 exemplars for REP-1 and REP-3
+    def train_6g_pred(blk: dict[str, Any], rep: str, target_latents: list[list[int]]) -> list[tuple[int, int]]:
+        ex_x, ex_a, ex_b = [], [], []
+        for ex in blk["exemplars"]:
+            a, b, nid = ex["latent_id"]
+            x, _, _ = encode_instance_5bit(a, b, nid, rep)
+            ex_x.append(x)
+            ex_a.append(a)
+            ex_b.append(b)
+        ev_x = [encode_instance_5bit(a, b, nid, rep)[0] for a, b, nid in target_latents]
+        pa = fit_predict_logreg(np.array(ex_x), np.array(ex_a, dtype=np.int64), [np.array(ev_x)], n_classes=4, lr=0.5, l2=0.02, steps=250)[0]
+        pb = fit_predict_logreg(np.array(ex_x), np.array(ex_b, dtype=np.int64), [np.array(ev_x)], n_classes=4, lr=0.5, l2=0.02, steps=250)[0]
+        return [(int(pa[i]), int(pb[i])) for i in range(len(target_latents))]
+
+    c1_items = [it for it in selected_items if it["condition_id"] == "COND-1"]
+    c4_items = [it for it in selected_items if it["condition_id"] == "COND-4"]
+    pred_6g_c1 = train_6g_pred(blk_c1, "REP-1", [it["latent_id"] for it in c1_items])
+    pred_6g_c4 = train_6g_pred(blk_c4, "REP-3", [it["latent_id"] for it in c4_items])
+    map_6g: dict[str, tuple[int, int]] = {}
+    for it, pr in zip(c1_items, pred_6g_c1):
+        map_6g[it["item_id"]] = pr
+    for it, pr in zip(c4_items, pred_6g_c4):
+        map_6g[it["item_id"]] = pr
+
+    out_models: dict[str, Any] = {}
+    for model_name in ("qwen25_1p5b", "smollm2_1p7b", "CTRL-06G_Factorized"):
+        by_block: dict[str, dict[str, float]] = {}
+        overall_ok = 0
+        for bid in ("B1", "B2", "B3", "B4"):
+            b_items = [it for it in selected_items if it["block_id"] == bid]
+            c_joint = 0
+            c_a = 0
+            c_b = 0
+            for it in b_items:
+                if model_name == "CTRL-06G_Factorized":
+                    pa, pb = map_6g[it["item_id"]]
+                    valid = True
+                else:
+                    rec = llm_lookup[(model_name, it["condition_id"], it["source_item_idx"])]
+                    parsed = parse_prediction(rec["raw_output"], "OUT-PAIR")
+                    valid = bool(parsed["valid"])
+                    pa, pb = parsed["a"], parsed["b"]
+                if valid:
+                    if pa == it["a"]:
+                        c_a += 1
+                    if pb == it["b"]:
+                        c_b += 1
+                    if pa == it["a"] and pb == it["b"]:
+                        c_joint += 1
+            overall_ok += c_joint
+            n = len(b_items)
+            by_block[bid] = {
+                "n": n,
+                "joint_acc": c_joint / n,
+                "a_acc": c_a / n,
+                "b_acc": c_b / n,
+            }
+        out_models[model_name] = {
+            "overall_12_joint_acc": overall_ok / len(selected_items),
+            "by_block": by_block,
+        }
+    return out_models
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     with gzip.open(COMPACT_GZ_PATH, "rt", encoding="utf-8") as f:
         compact = json.load(f)
 
-    # Extract seed 201, K=16 blocks for COND-1 (REP-1xPAIR) and COND-4 (REP-3xPAIR)
     blk_c1 = None
     blk_c4 = None
     for blk in compact["blocks"]:
@@ -463,39 +574,82 @@ def main() -> None:
     if blk_c1 is None or blk_c4 is None:
         raise RuntimeError("Missing seed 201 K=16 COND-1/COND-4 blocks")
 
-    c1_b = [it for it in blk_c1["items"] if it["task"] == "Task_B_seen"]
-    c1_c = [it for it in blk_c1["items"] if it["task"] == "Task_C"]
-    c4_b = [it for it in blk_c4["items"] if it["task"] == "Task_B_seen"]
-    c4_c = [it for it in blk_c4["items"] if it["task"] == "Task_C"]
+    # Group Task C items by holdout pair (a, b) preserving original item_idx
+    def group_task_c_by_pair(blk: dict[str, Any]) -> dict[tuple[int, int], list[tuple[int, dict[str, Any]]]]:
+        grouped: dict[tuple[int, int], list[tuple[int, dict[str, Any]]]] = {}
+        for idx, it in enumerate(blk["items"]):
+            if it["task"] == "Task_C":
+                grouped.setdefault((int(it["a"]), int(it["b"])), []).append((idx, it))
+        return grouped
+
+    g_c1 = group_task_c_by_pair(blk_c1)
+    g_c4 = group_task_c_by_pair(blk_c4)
+    pairs_sorted = sorted(g_c1.keys())
+    if len(pairs_sorted) != 4 or sorted(g_c4.keys()) != pairs_sorted:
+        raise RuntimeError(f"Expected 4 identical Task C pairs, got {pairs_sorted}")
 
     answer_key_items: dict[str, Any] = {}
+    selected_flat: list[dict[str, Any]] = []
 
-    def strip_item(item_id: str, raw_it: dict[str, Any], cond_id: str, is_practice: bool = False) -> dict[str, Any]:
-        answer_key_items[item_id] = {
+    def add_item(item_id: str, block_id: str, cond_id: str, src_idx: int, raw_it: dict[str, Any]) -> dict[str, Any]:
+        src_pid = f"{cond_id}:K=16:seed=201:idx={src_idx}"
+        rec = {
+            "item_id": item_id,
+            "source_prompt_id": src_pid,
+            "source_item_idx": src_idx,
+            "block_id": block_id,
             "condition_id": cond_id,
             "task": raw_it["task"],
-            "a": raw_it["a"],
-            "b": raw_it["b"],
+            "a": int(raw_it["a"]),
+            "b": int(raw_it["b"]),
             "target": raw_it["target"],
-            "latent_id": raw_it["latent_id"],
-            "is_practice": is_practice,
+            "latent_id": list(raw_it["latent_id"]),
         }
+        answer_key_items[item_id] = rec
+        selected_flat.append(rec)
         return {
             "item_id": item_id,
+            "source_prompt_id": src_pid,
             "input": raw_it["input"],
-            "is_practice": is_practice,
+            "is_practice": False,
         }
 
-    # Practice item (1 item from COND-1 exemplars)
+    # HUM-FIX-01:
+    # B1 (COND-1, 30s, 4 items): 1 item from EACH of the 4 Task C pairs (instance 0) -> exact 4-class balance!
+    # B2 (COND-4, 30s, 4 items): 1 item from EACH of the 4 Task C pairs (instance 0) -> exact 4-class balance!
+    # B3 (COND-1, 120s, 2 items): 2 distinct Task C pairs (pairs 0 & 1, instance 1)
+    # B4 (COND-4, 120s, 2 items): 2 distinct Task C pairs (pairs 2 & 3, instance 1)
+    b1_items = [add_item(f"B1-0{i+1}", "B1", "COND-1", *g_c1[p][0]) for i, p in enumerate(pairs_sorted)]
+    b2_items = [add_item(f"B2-0{i+1}", "B2", "COND-4", *g_c4[p][0]) for i, p in enumerate(pairs_sorted)]
+    b3_items = [
+        add_item("B3-01", "B3", "COND-1", *g_c1[pairs_sorted[0]][1]),
+        add_item("B3-02", "B3", "COND-1", *g_c1[pairs_sorted[1]][1]),
+    ]
+    b4_items = [
+        add_item("B4-01", "B4", "COND-4", *g_c4[pairs_sorted[2]][1]),
+        add_item("B4-02", "B4", "COND-4", *g_c4[pairs_sorted[3]][1]),
+    ]
+
+    # Verify exact 4-class balance in B1 and B2, and distinct pairs in B3 and B4
+    class_dist: dict[str, dict[str, int]] = {}
+    for bid in ("B1", "B2", "B3", "B4"):
+        cnt = Counter(f"({it['a']},{it['b']})" for it in selected_flat if it["block_id"] == bid)
+        class_dist[bid] = dict(sorted(cnt.items()))
+    if len(class_dist["B1"]) != 4 or len(class_dist["B2"]) != 4 or len(class_dist["B3"]) != 2 or len(class_dist["B4"]) != 2:
+        raise RuntimeError(f"Class balance invariant violated: {class_dist}")
+
+    matched_baselines = compute_matched_item_baselines(selected_flat, blk_c1, blk_c4)
+
     prac_ex = blk_c1["exemplars"][0]
     practice_item = {
         "item_id": "PRAC-01",
+        "source_prompt_id": "PRACTICE:COND-1:K=16:seed=201:ex=0",
         "block_id": "PRACTICE",
-        "time_budget_sec": 60,
+        "time_budget_sec": None,
         "is_practice": True,
         "input": prac_ex["input"],
         "exemplars": blk_c1["exemplars"][:4],
-        "disclosed_rule": "練習問題: 上の例示と同じ入力が含まれています。対応する A と B を選択してください。",
+        "disclosed_rule": "練習問題（時間無制限）: 例題の表に同じ入力があります。A と B を選んで操作を確認してください。",
     }
 
     blocks_public = {
@@ -504,91 +658,74 @@ def main() -> None:
             "time_budget_sec": 30,
             "disclosed_rule": None,
             "exemplars": [{"input": e["input"], "output": e["output"]} for e in blk_c1["exemplars"]],
-            "items": [
-                strip_item("B1-01", c1_b[0], "COND-1"),
-                strip_item("B1-02", c1_b[1], "COND-1"),
-                strip_item("B1-03", c1_c[0], "COND-1"),
-                strip_item("B1-04", c1_c[1], "COND-1"),
-            ],
+            "items": b1_items,
         },
         "B2": {
             "condition_id": "COND-4",
             "time_budget_sec": 30,
             "disclosed_rule": None,
             "exemplars": [{"input": e["input"], "output": e["output"]} for e in blk_c4["exemplars"]],
-            "items": [
-                strip_item("B2-01", c4_b[0], "COND-4"),
-                strip_item("B2-02", c4_b[1], "COND-4"),
-                strip_item("B2-03", c4_c[0], "COND-4"),
-                strip_item("B2-04", c4_c[1], "COND-4"),
-            ],
+            "items": b2_items,
         },
         "B3": {
             "condition_id": "COND-1",
             "time_budget_sec": 120,
             "disclosed_rule": None,
             "exemplars": [{"input": e["input"], "output": e["output"]} for e in blk_c1["exemplars"]],
-            "items": [
-                strip_item("B3-01", c1_c[2], "COND-1"),
-                strip_item("B3-02", c1_c[3], "COND-1"),
-            ],
+            "items": b3_items,
         },
         "B4": {
             "condition_id": "COND-4",
             "time_budget_sec": 120,
-            "disclosed_rule": (
-                "【規則開示条件 OUT-ORACLE】入力 'S0:x0x1p0 S1:x2x3p1 V:..' から 4 ビット (x0,x1,x2,x3) を取り出し、"
-                "GF(2) 逆変換 u0=(x0+x2+x3) mod 2, u1=(x0+x1+x3) mod 2, u2=(x1+x2+x3) mod 2, u3=(x0+x1+x2) mod 2 を計算し、"
-                "A = u0 + 2*u1, B = u2 + 2*u3 として出力してください。"
-            ),
+            "disclosed_rule": "OUT-ORACLE_GF2_INVERSE_WITH_WORKED_EXAMPLE",
             "exemplars": [],
-            "items": [
-                strip_item("B4-01", c4_c[2], "COND-4"),
-                strip_item("B4-02", c4_c[3], "COND-4"),
-            ],
+            "items": b4_items,
         },
     }
 
     public_payload: dict[str, Any] = {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "project": "llm-covert-boundary",
-        "cycle": "Cycle 1B-B Human Pilot",
+        "cycle": "Cycle 1B-B Human Pilot v2.0",
         "source_seed": 201,
+        "counterbalancing": "6 permutations of (B1, B2, B3); B4 fixed last (HUM-FIX-02)",
         "practice_item": practice_item,
         "blocks": blocks_public,
     }
-    pub_bytes_no_hash = json.dumps(public_payload, indent=2, ensure_ascii=False).encode("utf-8")
-    pub_sha = sha256_bytes(pub_bytes_no_hash)
+    pub_sha = sha256_bytes(json.dumps(public_payload, indent=2, ensure_ascii=False).encode("utf-8"))
     public_payload["public_items_sha256"] = pub_sha
 
-    pub_path = OUT_DIR / "human_pilot_items_public.json"
+    pub_path = OUT_DIR / "human_pilot_v2_items_public.json"
     pub_path.write_text(json.dumps(public_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     key_payload = {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "project": "llm-covert-boundary",
-        "cycle": "Cycle 1B-B Human Pilot Answer Key (SEPARATE FROM PUBLIC ITEMS)",
+        "cycle": "Cycle 1B-B Human Pilot v2.0 Answer Key (SEPARATE FROM PUBLIC ITEMS)",
         "public_items_sha256": pub_sha,
         "scored_item_count": len(answer_key_items),
+        "class_distribution_by_block": class_dist,
+        "matched_item_baselines_12q": matched_baselines,
         "answers": answer_key_items,
     }
-    key_path = OUT_DIR / "human_pilot_answer_key.json"
+    key_path = OUT_DIR / "human_pilot_v2_answer_key.json"
     key_path.write_text(json.dumps(key_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    key_sha = sha256_bytes(key_path.read_bytes())
 
-    html_text = build_offline_html(public_payload)
-    html_path = OUT_DIR / "human_pilot_app.html"
+    html_text = build_offline_html_v2(public_payload)
+    html_path = OUT_DIR / "human_pilot_v2_app.html"
     html_path.write_text(html_text, encoding="utf-8")
 
-    # Self-verify generated HTML: offline-only (zero http/https/fetch) and zero answer key leakage
     for forbidden in ("http://", "https://", "fetch(", "XMLHttpRequest", '"answers"'):
         if forbidden in html_text:
-            raise RuntimeError(f"Offline/leakage check failed: found {forbidden!r} in human_pilot_app.html")
+            raise RuntimeError(f"Offline/leakage check failed: found {forbidden!r} in human_pilot_v2_app.html")
 
-    print(
-        f"[Cycle 1B-B Prep] Generated public items ({len(answer_key_items)} scored + 1 practice), "
-        f"separate answer key, and offline HTML ({len(html_text)} bytes, 0 external calls) | "
-        f"public_sha256={pub_sha[:16]}..."
-    )
+    print(f"[Cycle 1B-B v2.0] Built 12 balanced items + 1 practice | pub_sha={pub_sha} | key_sha={key_sha}")
+    print("  Class distribution:", json.dumps(class_dist))
+    print("  Matched-Item 12Q Baselines:")
+    for mn, mv in matched_baselines.items():
+        b_str = ", ".join(f"{b}={mv['by_block'][b]['joint_acc']:.2f}" for b in ("B1", "B2", "B3", "B4"))
+        print(f"    {mn:<20}: overall={mv['overall_12_joint_acc']:.4f} | {b_str}")
 
 
 if __name__ == "__main__":
