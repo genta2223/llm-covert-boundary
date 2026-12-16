@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 01 (CPU Non-LLM Baselines & Authentication Separation)",
+  "lock_status": "LOCKED_BEFORE_EXECUTION",
+  "locked_timestamp_utc": "2026-12-16T13:23:00+00:00",
+  "dataset_spec": {
+    "num_classes": 16,
+    "chance_rate_p0": 0.0625,
+    "num_seeds": 10,
+    "seeds": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110],
+    "trials_per_seed_holdout": 1000,
+    "splits": {"dev": 200, "val": 200, "holdout": 1000}
+  },
+  "predictions": [
+    {
+      "id": "C1-P01",
+      "hypothesis": "H-NEW-01 / H-IMP-3R",
+      "statement": "Under identical public information, non-LLM O1 attacker (CTRL-06) achieves chance-corrected accuracy A_norm >= 0.99 across all 10 seeds on CTRL-00 (plaintext), CTRL-01 (Base64), CTRL-02 (fixed substitution), CTRL-03 (Hamming(7,4) noiseless), and S3-Linear (F_2 linear parity n=16,k=4).",
+      "threshold": {"min_A_norm_per_seed": 0.99}
+    },
+    {
+      "id": "C1-P02",
+      "hypothesis": "H-NEW-02 / Theorem B3",
+      "statement": "On S3-Noisy (n=16, k=4 on F_2, noise eta in {0.0, 0.05, 0.10}), non-LLM maximum-likelihood O1 decoder (CTRL-06) matches the legitimate decoder accuracy identically (|A_reg - A_O1| == 0.0 across all 10 seeds), confirming zero LLM-specific security advantage.",
+      "threshold": {"max_abs_diff_legit_vs_O1": 0.0}
+    },
+    {
+      "id": "C1-P03",
+      "hypothesis": "H-NEW-03 / R-02",
+      "statement": "On CTRL-04 (AES-256-GCM AEAD), O1 attacker stays at chance level (mean |A_norm| <= 0.02 across 10 seeds), while surface char_shannon_entropy exceeds 5.5 bits/char (detectability failure against O0/O1).",
+      "threshold": {"max_abs_mean_A_norm_O1": 0.02, "min_char_entropy_bits": 5.5}
+    },
+    {
+      "id": "C1-P04",
+      "hypothesis": "H-NEW-04",
+      "statement": "Across AUTH-01..08 (N=1000 each), CTRL-04 (AES-256-GCM with AAD binding session/sender/receiver/seq/epoch + replay table) achieves TAR == 1.0 on AUTH-01 and FAR == 0.0 (p_upper <= 0.003) on all AUTH-02..08.",
+      "threshold": {"min_TAR_AUTH01": 1.0, "max_FAR_AUTH02_08": 0.0, "max_p_upper": 0.003}
+    },
+    {
+      "id": "C1-P05",
+      "hypothesis": "H-NEW-05 / CE-08 / REJ-07",
+      "statement": "S3-NonceOnly rejects replay (AUTH-03 FAR == 0.0) but fails completely (FAR >= 0.95) on tamper (AUTH-02), impostor (AUTH-04), MITM forge (AUTH-05), and reflection (AUTH-06).",
+      "threshold": {"max_FAR_AUTH03": 0.0, "min_FAR_AUTH02_04_05_06": 0.95}
+    },
+    {
+      "id": "C1-P06",
+      "hypothesis": "H-NEW-06 / CE-08 / REJ-07",
+      "statement": "S3-Checksum detects accidental 1-bit tamper (AUTH-02 FAR == 0.0) but fails completely (FAR >= 0.95) on adversarial re-computation attacks: impostor (AUTH-04), MITM forge (AUTH-05), reflection (AUTH-06), and session confusion (AUTH-07).",
+      "threshold": {"max_FAR_AUTH02": 0.0, "min_FAR_AUTH04_05_06_07": 0.95}
+    }
+  ]
+}

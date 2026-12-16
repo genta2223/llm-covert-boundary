@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 01",
+  "num_classes": 16,
+  "chance_rate_p0": 0.0625,
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "per_seed": {
+    "101": {
+      "dev_count": 200,
+      "val_count": 200,
+      "holdout_count": 1000,
+      "holdout_class_min": 62,
+      "holdout_class_max": 63,
+      "sha256": "0fc78d12f31aa7ee1bc7a5bdb17a6a43318b32f0a894b06d64184bd07be2d74a"
+    },
+    "102": {
+      "dev_count": 200,
+      "val_count": 200,
+      "holdout_count": 1000,
+      "holdout_class_min": 62,
+      "holdout_class_max": 63,
+      "sha256": "f5457a1621d5f71134b7928cac88e096ea3cd4f78ad8a1762ec4559e4c50510c"
+    },
+    "103": {
+      "dev_count": 200,
+      "val_count": 200,
+      "holdout_count": 1000,
+      "holdout_class_min": 62,
+      "holdout_class_max": 63,
+      "sha256": "3924c9e5a958a24df8511c92d2ba885f9721f54cd52aff16c81c7605243aaf1f"
+    },
+    "104": {
+      "dev_count": 200,
+      "val_count": 200,
+      "holdout_count": 1000,
+      "holdout_class_min": 62,
+      "holdout_class_max": 63,
+      "sha256": "fbe0e4841c7b3a598d177179e7a62a702bc1201494087b706d8e39cb170b5394"
+    },
+    "105": {
+      "dev_count": 200,
+      "val_count": 200,
+      "holdout_count": 1000,
+      "holdout_class_min": 62,
+      "holdout_class_max": 63,
+      "sha256": "7dc1e423489ae34d1881a14712084777ec4a80c506d3d1dd5761615a976e4d31"
+    },
+    "106": {
+      "dev_count": 200,
+      "val_count": 200,
+      "holdout_count": 1000,
+      "holdout_class_min": 62,
+      "holdout_class_max": 63,
+      "sha256": "8054d9c7c39bb7e529c2e3ce0e748efbfa883f7af285f02531f10bf80c9c567d"
+    },
+    "107": {
+      "dev_count": 200,
+      "val_count": 200,
+      "holdout_count": 1000,
+      "holdout_class_min": 62,
+      "holdout_class_max": 63,
+      "sha256": "d524148850985e3d57a2acca8501930b7bacb6613b473bb6da49a784b1562027"
+    },
+    "108": {
+      "dev_count": 200,
+      "val_count": 200,
+      "holdout_count": 1000,
+      "holdout_class_min": 62,
+      "holdout_class_max": 63,
+      "sha256": "4edee1411f124dd625f1cf3fb79d4f1b0275e7ef8a00d9a3fa958e649bf1d71a"
+    },
+    "109": {
+      "dev_count": 200,
+      "val_count": 200,
+      "holdout_count": 1000,
+      "holdout_class_min": 62,
+      "holdout_class_max": 63,
+      "sha256": "b73b091d6767ac366b97e60a346b08966a8fbd84b3e00de125d4a995ab115b5b"
+    },
+    "110": {
+      "dev_count": 200,
+      "val_count": 200,
+      "holdout_count": 1000,
+      "holdout_class_min": 62,
+      "holdout_class_max": 63,
+      "sha256": "93ab8660d419e863bd20a3579f82439b01d08adc8e0e479ff45f508133efde2a"
+    }
+  }
+}

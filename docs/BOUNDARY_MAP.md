@@ -32,3 +32,11 @@
 - $\epsilon$: 復号誤り率（`bit_error_rate`, `1 - exact_match_rate`）
 - $D$: 分布距離・検知可能性（`kl_divergence_discrete`, `roc_auc_binary`）
 - 認証強度: `true_accept_rate`, `false_accept_rate`, `tamper_detection_rate`, `replay_rejection_rate`
+
+---
+
+## 3. Cycle 1 CPU 実証更新（2026-12-16）
+- **`CTRL-00..03` & `S3-Linear / S3-Noisy`（vs $O_1$ 非 LLM `CTRL-06`）**: `S: FALSIFIED`（全条件で $|A_{\mathrm{legit}} - A_{O_1}| = 0.0000$、$O_1$ に対し秘匿性ゼロ）。
+- **`CTRL-04`（AES-256-GCM + AAD + Replay Table）**: `S: CONFIRMED`（$O_1\ A_{\mathrm{norm}} = +0.0002$）、`U: FALSIFIED`（$H_{\mathrm{char}} = 6.02$ bits/char）、`A: CONFIRMED`（`AUTH-01 TAR=1.0`, `AUTH-02..08 FAR=0.0`, $p_{\mathrm{upper}}=0.0030$）。
+- **`S3-NonceOnly` / `S3-Checksum`（`AUTH-01..08`）**: `A: FALSIFIED`（それぞれ 6/7 攻撃で `FAR=1.0000`、`CE-08 / REJ-07` 確定）。
+- **優先度更新**: `S1/S2/S4 = HOLD`, `S3 = PRIORITY_A`, `S5/S6 = REFRAMED`。

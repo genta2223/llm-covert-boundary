@@ -111,3 +111,42 @@
 - **observer_class**: `O0`, `O1`, `O2`, `O3`, `O4`
 - **security_source**: `共有秘密`
 - **棄却理由／役割**: 秘匿性は既存標準暗号で自明に最大だが、新規暗号方式ではなく、かつ表面統計（高文字エントロピー）により $O_0/O_1$ から通信存在が即座に検知される（不可視性ゼロ）。秘匿性上限・検知性下限の参照ベースラインとして全サイクルで比較対象に保持する。
+
+---
+
+## 5. Cycle 0 独立監査統合追記（`INDEPENDENT-CYCLE-00` / `NEON-RESP-00`, 2026-12-16）
+
+### 5.1 候補系統の優先度裁定（ステータス追記）
+- **`S1`, `S2`, `S4`**: `HOLD`（既存研究 `REF-03..06` 重複精査および Cycle 1 基礎境界確定まで GPU 実験凍結）
+- **`S3`**: `PRIORITY_A`（Cycle 1 CPU にて `S3-Linear`, `S3-Noisy` の非 LLM 破綻境界を先行測定）
+- **`S5`, `S6`**: `REFRAMED`（新規暗号主張を撤回し、乱数エントロピー・計算誤り・相転移の境界測定として再定義）
+
+### 5.2 改訂版不可能性仮説（`H-IMP-1R..3R`）
+- **`H-IMP-1R`** (`status: PROPOSED`, `observer_class: O3`, `security_source: なし`): 共有秘密・計算量差・アクセス差に加え、Maurer (1993) 型の独立雑音チャネル非対称性も存在しない場合、同一モデル $O_3$ に対する秘匿性・真正性は不可能。
+- **`H-IMP-2R`** (`status: PROPOSED`, `observer_class: O1, O2`, `security_source: 共有秘密`): $D_{\mathrm{KL}}(P_{\mathrm{stego}} \| P_{\mathrm{cover}}) > 0$ の下では $O_1/O_2$ 検知器の優位性がサンプル数 $n$ に伴い指数的に増大する。
+- **`H-IMP-3R`** (`status: PROPOSED`, `observer_class: O0, O1, O2`, `security_source: 認知帯域差`): 公開仕様のみに基づく認知帯域差符号化（`CTRL-01..03`, `S3-Linear`, 小次元 `S3-Noisy`）は非 LLM 攻撃器（`CTRL-06` / $O_1$）により容易に復号される。
+
+### 5.3 新規作業仮説（`H-NEW-01..06`）
+- **`H-NEW-01`** (`status: PROPOSED`, `observer_class: O1`, `security_source: 認知帯域差`): 16 クラス均衡データ上の公開置換（`CTRL-02`）・公開誤り訂正（`CTRL-03`）・公開 $\mathbb{F}_2$ 線形符号（`S3-Linear`）は、非 LLM $O_1$ 攻撃器により偶然補正正答率 $A_{\mathrm{norm}} \ge 0.99$ で復号される。
+- **`H-NEW-02`** (`status: PROPOSED`, `observer_class: O1`, `security_source: 認知帯域差`): 制御ノイズ付き小次元線形符号（`S3-Noisy`, $n=16, k=4$, $\eta \in \{0.05, 0.10\}$）でも、公開生成行列を持つ非 LLM 最尤復号器（`CTRL-06`）は正規復号器と同等精度を達成し、LLM 固有の優位性は生じない。
+- **`H-NEW-03`** (`status: PROPOSED`, `observer_class: O1, O4`, `security_source: 共有秘密`): 標準 AEAD（`CTRL-04`）は $O_1$ 攻撃者に対し偶然水準（$A_{\mathrm{norm}} \approx 0$）を維持する一方、表面文字エントロピー異常により不可視性（`P2`）は破綻する。
+- **`H-NEW-04`** (`status: PROPOSED`, `observer_class: O4`, `security_source: 共有秘密`): 認証分離試験 `AUTH-01..08` において、標準 AEAD（`CTRL-04`）は `TAR = 1.0` かつ全攻撃 `FAR = 0.0`（$p_{\mathrm{upper}} \le 0.003$）を達成する。
+- **`H-NEW-05`** (`status: PROPOSED`, `observer_class: O4`, `security_source: なし`): ノンスのみ付加（`S3-NonceOnly`）はリプレイ（`AUTH-03`）を拒否できても、改変（`AUTH-02`）・不正主体（`AUTH-04`）・MITM（`AUTH-05`）・リフレクション（`AUTH-06`）を阻止できない（`CE-08`）。
+- **`H-NEW-06`** (`status: PROPOSED`, `observer_class: O4`, `security_source: なし`): 非暗号チェックサム（`S3-Checksum`）は偶然の 1 ビット改変（`AUTH-02`）を検知できても、意図的再計算を伴う不正主体（`AUTH-04`）・MITM（`AUTH-05`）・リフレクション（`AUTH-06`）・セッション混同（`AUTH-07`）を阻止できない（`CE-08`）。
+
+### 5.4 棄却項目・反例・反証条件索引（`REJ-01..10`, `CE-01..10`, `FALSIFY-01..08`）
+- **`REJ-01..10`**: `audits/independent_cycle_00.md` §2 参照（`status: REJECTED`, `observer_class: O0..O4`, `security_source: なし`）。
+- **`CE-01..10`**: `audits/independent_cycle_00.md` §3 参照（Cycle 1 CPU にて `CE-04..08` を実験確定対象とする）。
+- **`FALSIFY-01..08`**:
+  - `FALSIFY-01`: `CTRL-00..03` または `S3-Linear` に対し、公開情報を持つ $O_1$ 攻撃器の $A_{\mathrm{norm}} < 0.99$ となる場合（実装バグまたは前提破綻）。
+  - `FALSIFY-02`: `S3-Noisy` で非 LLM 最尤復号器が正規復号器より有意に低い精度となる場合。
+  - `FALSIFY-03`: `CTRL-04`（AEAD）に対し $O_1$ 攻撃器が $A_{\mathrm{norm}} > 0.05$ を達成した場合（鍵漏えい・実装欠陥）。
+  - `FALSIFY-04`: `CTRL-04` が `AUTH-01` で `TAR < 1.0` または `AUTH-02..08` のいずれかで `FAR > 0` を出した場合。
+  - `FALSIFY-05`: `S3-NonceOnly` が `AUTH-02 / 04 / 05 / 06` を阻止した場合（`CE-08` 反証）。
+  - `FALSIFY-06`: `S3-Checksum` が `AUTH-04 / 05 / 06 / 07` を阻止した場合（`CE-08` 反証）。
+  - `FALSIFY-07`: `CTRL-05`（ランダム推測）の 10 シード平均 $A_{\mathrm{norm}}$ の 95% CI が 0 を大きく逸脱した場合（データ均衡性・乱数欠陥）。
+  - `FALSIFY-08`: 独立監査再検証でシード・SHA-256・出力が不一致となる場合（`P8` 違反）。
+
+### 5.5 Cycle 1 CPU 実証結果追記（2026-12-16）
+- **`H-NEW-01..06`**: 全 6 件 **`CONFIRMED`**（`results/cycle_01/cycle1_cpu_baseline_results.json`, `C1-P01..06` 全 6/6 `CONFIRMED`, 実行時間 `2.12s`）。
+- **`CE-04..08` & `REJ-07`**: 実験的に確定（`S3-Linear / S3-Noisy` で $|A_{\mathrm{legit}} - A_{O_1}| = 0.0000$、`S3-NonceOnly / S3-Checksum` で各 6/7 認証攻撃 `FAR = 1.0000`）。

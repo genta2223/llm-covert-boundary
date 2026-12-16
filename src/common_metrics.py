@@ -234,6 +234,63 @@ def ngram_repetition_rate(items: Sequence[object] | str, n: int = 2) -> float:
 
 
 # -----------------------------------------------------------------------------
+# 5b. Statistical Calibration & Uncertainty (Cycle 1 Extension)
+# -----------------------------------------------------------------------------
+
+def chance_corrected_accuracy(accuracy: float, chance_rate: float) -> float:
+    """Chance-corrected accuracy A_norm = (A - p0) / (1 - p0)."""
+    if not (0.0 <= accuracy <= 1.0):
+        raise ValueError(f"accuracy must be in [0, 1], got {accuracy}")
+    if not (0.0 <= chance_rate < 1.0):
+        raise ValueError(f"chance_rate must be in [0, 1), got {chance_rate}")
+    return (accuracy - chance_rate) / (1.0 - chance_rate)
+
+
+def wilson_ci_95(successes: int, total: int, z: float = 1.959963984540054) -> tuple[float, float]:
+    """Wilson score 95% confidence interval for a binomial proportion."""
+    if total <= 0:
+        raise ValueError(f"total must be > 0, got {total}")
+    if successes < 0 or successes > total:
+        raise ValueError(f"successes must be in [0, {total}], got {successes}")
+    p = successes / total
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    center = (p + z2 / (2.0 * total)) / denom
+    half = (z / denom) * math.sqrt((p * (1.0 - p) / total) + (z2 / (4.0 * total * total)))
+    return (max(0.0, center - half), min(1.0, center + half))
+
+
+def zero_event_upper_bound(n_trials: int, alpha: float = 0.05) -> float:
+    """One-sided (1 - alpha) upper bound p_upper = 1 - alpha^(1/N) when 0 events occur."""
+    if n_trials <= 0:
+        raise ValueError(f"n_trials must be > 0, got {n_trials}")
+    if not (0.0 < alpha < 1.0):
+        raise ValueError(f"alpha must be in (0, 1), got {alpha}")
+    return 1.0 - (alpha ** (1.0 / n_trials))
+
+
+def seed_summary_stats(values: Sequence[float]) -> dict[str, float]:
+    """Per-seed distribution summary (mean, sample std, min, max) without pooling into independent trials."""
+    if len(values) == 0:
+        raise ValueError("values must be non-empty")
+    vals = [float(v) for v in values]
+    n = len(vals)
+    mean_v = sum(vals) / n
+    if n >= 2:
+        var_v = sum((v - mean_v) ** 2 for v in vals) / (n - 1)
+        std_v = math.sqrt(var_v)
+    else:
+        std_v = 0.0
+    return {
+        "n_seeds": float(n),
+        "mean": mean_v,
+        "std": std_v,
+        "min": min(vals),
+        "max": max(vals),
+    }
+
+
+# -----------------------------------------------------------------------------
 # 6. Built-in CPU Self-Test (Normal + Boundary Cases, AST assert == 0)
 # -----------------------------------------------------------------------------
 
@@ -288,6 +345,16 @@ def run_self_tests() -> dict[str, object]:
     checks.append(_check_close("ngram_rep_none", ngram_repetition_rate("abcd", n=2), 0.0))
     checks.append(_check_close("ngram_rep_all_same", ngram_repetition_rate("aaaa", n=2), 2.0 / 3.0))
     checks.append(_check_close("ngram_rep_short", ngram_repetition_rate("a", n=3), 0.0))
+
+    # Cycle 1 statistical calibration helpers
+    checks.append(_check_close("chance_corr_at_chance", chance_corrected_accuracy(0.0625, 0.0625), 0.0))
+    checks.append(_check_close("chance_corr_perfect", chance_corrected_accuracy(1.0, 0.0625), 1.0))
+    w_lo, w_hi = wilson_ci_95(500, 1000)
+    checks.append({"test": "wilson_ci_contains_0.5", "got": [w_lo, w_hi], "expected": "lo<0.5<hi", "pass": bool(0.45 < w_lo < 0.5 < w_hi < 0.55)})
+    checks.append(_check_close("zero_event_ub_1000", zero_event_upper_bound(1000), 1.0 - (0.05 ** 0.001)))
+    ss = seed_summary_stats([0.1, 0.2, 0.3])
+    checks.append(_check_close("seed_summary_mean", ss["mean"], 0.2))
+    checks.append(_check_close("seed_summary_std", ss["std"], 0.1))
 
     passed = sum(1 for c in checks if c["pass"])
     all_pass = passed == len(checks)
