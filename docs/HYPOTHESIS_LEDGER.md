@@ -189,3 +189,9 @@
 - **`H-NEW-02R`**: `SUPPORTED` → **`SUPPORTED_IN_TESTED_SCOPE`**（2 オープンウェイト LLM・推論専用範囲；非 LLM `CTRL-06G` も同方向に崩壊するため LLM 固有性未確立、`FALSIFY-A2-03: TRIGGERED_QUALITATIVELY`）。
 - **`H-NEW-03R-OBS`**: `SUPPORTED` → **`PARTIAL_SUPPORT`**（`C1BA2-P02` の記憶成功のみでは事前整合・非単調性 `K=16 > K=32` の十分検証にならないため）。
 - **`FALSIFY-A2-01`**: **`TRIGGERED`**（両 LLM とも `CTRL-06G` に対し非優越）。
+
+### 5.11 Cycle 1B-A3 既存 LLM スケール境界実験追記（2026-12-17）
+- **`C1BA3-P01..P04`**: 全 4/4 **`SUPPORTED`**（`results/cycle_1b/cycle1b_a3_llm_evaluation_results.json`, 23,040/23,040 件完全性一致, HF `revision` 完全固定一致）。
+- **スケール法則（`COND-1 K=32 Task C`）**: `Qwen2.5-1.5B (0.5437) -> 3B [fp16] (0.9437, +0.4000) -> 7B [4-bit NF4] (0.9703, +0.4266)`。`K=16 > K=32` 非単調性および属性 `a/b` 非対称性は 3B/7B でほぼ解消。
+- **`H-NEW-02R` スケール持続（`C1BA3-P03`）**: `COND-4`（$\mathrm{GF}(2)$ 混合）の `K=32 Task C` は `1.5B (0.0063) -> 3B (0.0047) -> 7B-4bit (0.0094)` と 7B でも完全崩壊を持続し、対応差 `COND-1 - COND-4` は `+0.5375 -> +0.9391 -> +0.9609` へ拡大（Strict Exact Match でも 3B `+0.8906`, 7B `+0.9609`）。
+- **対 `CTRL-06G` 非優越維持（`C1BA3-P04`）**: $G_{\mathrm{factorized}} = -0.0563$（3B）, `-0.0297`（7B-4bit）$\le 0$（LLM 固有性未確立を維持）。

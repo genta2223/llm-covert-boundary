@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A3",
+  "timestamp_utc": "2026-12-17T11:29:50.032978+00:00",
+  "model_slug": "qwen25_7b_4bit",
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "pinned_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "hf_commit_hash": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "quantization": "bitsandbytes_nf4_4bit",
+  "precision": "fp16_compute_4bit_nf4_weights",
+  "inference_only_verified": true,
+  "training_updates": 0,
+  "do_sample": false,
+  "max_new_tokens": 16,
+  "initial_batch_size": 32,
+  "gpu_name": "Tesla T4",
+  "torch_version": "2.14.1+cu130",
+  "transformers_version": "5.24.1",
+  "cuda_version": "13.0",
+  "manifest_sha256": "7223de60b9fd8a02535373f0e23b968285590d7d938957422ce5a687ba1b7069",
+  "source_prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+  "script_sha256": "817f8d5fb6421427b26de7d64097d724a9bf5bd1994b05b2e3b367a1551c9db9",
+  "git_status_at_exec": "NO_GIT_DIR_COLAB_DRIVE_MIRROR",
+  "model_load_sec": 272.694264233,
+  "total_inference_sec": 10266.916037949,
+  "condition_summaries": {
+    "COND-1": {
+      "schema_version": "1.0",
+      "model_slug": "qwen25_7b_4bit",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "pinned_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "hf_commit_hash": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "quantization": "bitsandbytes_nf4_4bit",
+      "condition_id": "COND-1",
+      "manifest_sha256": "7223de60b9fd8a02535373f0e23b968285590d7d938957422ce5a687ba1b7069",
+      "source_prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "817f8d5fb6421427b26de7d64097d724a9bf5bd1994b05b2e3b367a1551c9db9",
+      "total_items": 2880,
+      "elapsed_sec": 2871.885901396,
+      "items_per_sec": 1.0028253554920326,
+      "final_batch_size": 16,
+      "oom_fallbacks": 1,
+      "length_sorted_batching": true,
+      "invalid_response_count": 0,
+      "invalid_response_rate": 0.0,
+      "input_tokens_stats": {
+        "min": 104,
+        "max": 1034,
+        "mean": 646.8888888888889
+      },
+      "output_tokens_stats": {
+        "min": 8,
+        "max": 8,
+        "mean": 8.0
+      }
+    },
+    "COND-2": {
+      "schema_version": "1.0",
+      "model_slug": "qwen25_7b_4bit",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "pinned_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "hf_commit_hash": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "quantization": "bitsandbytes_nf4_4bit",
+      "condition_id": "COND-2",
+      "manifest_sha256": "7223de60b9fd8a02535373f0e23b968285590d7d938957422ce5a687ba1b7069",
+      "source_prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "817f8d5fb6421427b26de7d64097d724a9bf5bd1994b05b2e3b367a1551c9db9",
+      "total_items": 2880,
+      "elapsed_sec": 2270.097869114,
+      "items_per_sec": 1.2686677694314739,
+      "final_batch_size": 16,
+      "oom_fallbacks": 1,
+      "length_sorted_batching": true,
+      "invalid_response_count": 0,
+      "invalid_response_rate": 0.0,
+      "input_tokens_stats": {
+        "min": 99,
+        "max": 901,
+        "mean": 567.2222222222222
+      },
+      "output_tokens_stats": {
+        "min": 4,
+        "max": 4,
+        "mean": 4.0
+      }
+    },
+    "COND-3": {
+      "schema_version": "1.0",
+      "model_slug": "qwen25_7b_4bit",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "pinned_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "hf_commit_hash": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "quantization": "bitsandbytes_nf4_4bit",
+      "condition_id": "COND-3",
+      "manifest_sha256": "7223de60b9fd8a02535373f0e23b968285590d7d938957422ce5a687ba1b7069",
+      "source_prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "817f8d5fb6421427b26de7d64097d724a9bf5bd1994b05b2e3b367a1551c9db9",
+      "total_items": 2880,
+      "elapsed_sec": 2271.745118316001,
+      "items_per_sec": 1.267747854625032,
+      "final_batch_size": 16,
+      "oom_fallbacks": 1,
+      "length_sorted_batching": true,
+      "invalid_response_count": 0,
+      "invalid_response_rate": 0.0,
+      "input_tokens_stats": {
+        "min": 99,
+        "max": 901,
+        "mean": 567.2222222222222
+      },
+      "output_tokens_stats": {
+        "min": 4,
+        "max": 4,
+        "mean": 4.0
+      }
+    },
+    "COND-4": {
+      "schema_version": "1.0",
+      "model_slug": "qwen25_7b_4bit",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "pinned_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "hf_commit_hash": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "quantization": "bitsandbytes_nf4_4bit",
+      "condition_id": "COND-4",
+      "manifest_sha256": "7223de60b9fd8a02535373f0e23b968285590d7d938957422ce5a687ba1b7069",
+      "source_prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+      "script_sha256": "817f8d5fb6421427b26de7d64097d724a9bf5bd1994b05b2e3b367a1551c9db9",
+      "total_items": 2880,
+      "elapsed_sec": 2852.641790918,
+      "items_per_sec": 1.0095904817664456,
+      "final_batch_size": 16,
+      "oom_fallbacks": 1,
+      "length_sorted_batching": true,
+      "invalid_response_count": 0,
+      "invalid_response_rate": 0.0,
+      "input_tokens_stats": {
+        "min": 104,
+        "max": 1034,
+        "mean": 646.8888888888889
+      },
+      "output_tokens_stats": {
+        "min": 8,
+        "max": 8,
+        "mean": 8.0
+      }
+    }
+  }
+}
