@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A4 (Cross-Family Generalization & Same-Checkpoint Quantization Control)",
+  "timestamp_utc": "2026-12-17T11:52:00+00:00",
+  "source_prompts_compact_gz_path": "experiments/cycle_1b/cycle1b_a2_prompts_compact.json.gz",
+  "source_prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+  "K_values_subset": [
+    0,
+    16,
+    32
+  ],
+  "conditions": [
+    "COND-1",
+    "COND-2",
+    "COND-3",
+    "COND-4"
+  ],
+  "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+  ],
+  "total_eval_items_per_model": 11520,
+  "total_eval_items_2_models": 23040,
+  "counts_by_condition_and_K": {
+    "COND-1": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-2": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-3": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-4": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    }
+  },
+  "pinned_models": [
+    {
+      "slug": "qwen25_3b_4bit",
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "family": "Qwen2.5",
+      "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "last_modified_utc": "2024-09-25T12:33:00.000Z",
+      "gated": false,
+      "precision": "fp16_compute_4bit_nf4_weights",
+      "quantization": "bitsandbytes_nf4_4bit",
+      "trust_remote_code": false,
+      "default_batch_size": 32,
+      "evaluation_role": "Same-checkpoint 4-bit NF4 quantization control vs Qwen2.5-3B (fp16) in Cycle 1B-A3 (bs=32)"
+    },
+    {
+      "slug": "phi35_mini",
+      "model_id": "microsoft/Phi-3.5-mini-instruct",
+      "family": "Phi-3.5",
+      "pinned_revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "last_modified_utc": "2025-12-10T20:22:56.000Z",
+      "gated": false,
+      "precision": "fp16",
+      "quantization": "none",
+      "trust_remote_code": false,
+      "default_batch_size": 32,
+      "evaluation_role": "Cross-family generalization verification (Microsoft Phi-3.5-mini-instruct 3.8B fp16, native Transformers Phi3ForCausalLM)"
+    }
+  ],
+  "reference_baselines": {
+    "qwen25_3b_fp16_1b_a3": {
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "quantization": "none",
+      "batch_size": 32,
+      "COND-1_K32_TaskC_mean": 0.94375,
+      "COND-1_K32_TaskC_per_seed": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.984375,
+        0.765625,
+        0.78125,
+        0.90625,
+        1.0
+      ],
+      "COND-1_K32_TaskC_strict_mean": 0.8953125,
+      "COND-1_K32_TaskC_strict_per_seed": [
+        1.0,
+        1.0,
+        1.0,
+        0.703125,
+        0.96875,
+        0.859375,
+        0.765625,
+        0.78125,
+        0.90625,
+        0.96875
+      ],
+      "COND-1_K16_TaskC_mean": 0.9234375,
+      "COND-1_K16_TaskC_strict_mean": 0.9234375,
+      "COND-2_K32_TaskC_mean": 0.2359375,
+      "COND-3_K32_TaskC_mean": 0.0703125,
+      "COND-4_K32_TaskC_mean": 0.0046875,
+      "COND-4_K32_TaskC_per_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.015625,
+        0.0,
+        0.0,
+        0.0,
+        0.03125,
+        0.0
+      ],
+      "COND-4_K32_TaskB_seen_mean": 0.4875
+    },
+    "ctrl06g_reference_summary": {
+      "COND-1_REP1_OUT_PAIR_K32_TaskC": 1.0,
+      "COND-1_REP1_OUT_PAIR_K16_TaskC": 0.9234375,
+      "COND-2_REP1_OUT_INDEX_K32_TaskC": 1.0,
+      "COND-3_REP2_OUT_NOMINAL_K32_TaskC": 0.0015625,
+      "COND-4_REP3_OUT_PAIR_K32_TaskC": 0.0
+    }
+  }
+}

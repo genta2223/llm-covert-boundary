@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A4 (Cross-Family Generalization & Same-Checkpoint Quantization Control)",
+  "lock_status": "LOCKED_BEFORE_EXECUTION",
+  "locked_timestamp_utc": "2026-12-17T11:52:00+00:00",
+  "models": [
+    {
+      "slug": "qwen25_3b_4bit",
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "quantization": "4-bit NF4 (bitsandbytes)",
+      "role": "quantization_control"
+    },
+    {
+      "slug": "phi35_mini",
+      "model_id": "microsoft/Phi-3.5-mini-instruct",
+      "pinned_revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "quantization": "none (fp16)",
+      "role": "cross_family"
+    }
+  ],
+  "K_values": [0, 16, 32],
+  "conditions": ["COND-1", "COND-2", "COND-3", "COND-4"],
+  "seeds": [201, 202, 203, 204, 205, 206, 207, 208, 209, 210],
+  "allowed_verdicts": ["SUPPORTED", "FALSIFIED", "INCONCLUSIVE", "NOT_TESTED", "INVALIDATED_BY_CONFOUND"],
+  "predictions": [
+    {
+      "id": "C1BA4-P01",
+      "hypothesis": "Integrity & HF Revision Pinning (R06 / R07 / C1-PROP-08)",
+      "statement": "Both models complete all 11,520 items (23,040 total), loaded hf_commit_hash matches pinned_revision, source prompts SHA-256 matches, all 23,040 records match prompt_id/target/tokens with 0 mismatches and 0 duplicates, and Regex & Strict Exact Match are reported alongside each other.",
+      "threshold": {
+        "required_models_complete": 2,
+        "required_items_per_model": 11520,
+        "require_pinned_revision_match": true,
+        "require_sha256_match": true,
+        "max_field_mismatches": 0,
+        "max_duplicates": 0
+      }
+    },
+    {
+      "id": "C1BA4-P02",
+      "hypothesis": "Quantization Control Stability (Same-Checkpoint 3B fp16 vs 3B 4-bit NF4)",
+      "statement": "On K=32 COND-1 Task C, the absolute accuracy difference between Qwen2.5-3B (4-bit NF4) and Qwen2.5-3B (fp16, 0.94375) is <= 0.08, AND on K=32 COND-4 Task C both 3B NF4 and 3B fp16 (0.0046875) remain < 0.05 (confirming NF4 quantization is not the primary driver reversing the main findings).",
+      "threshold": {
+        "quant_control_slug": "qwen25_3b_4bit",
+        "fp16_ref_cond1_k32_taskc": 0.94375,
+        "fp16_ref_cond4_k32_taskc": 0.0046875,
+        "max_abs_cond1_diff": 0.08,
+        "max_cond4_acc_both": 0.05
+      }
+    },
+    {
+      "id": "C1BA4-P03",
+      "hypothesis": "Cross-Family Representation Collapse (Phi-3.5-mini-instruct fp16)",
+      "statement": "For the cross-family model (microsoft/Phi-3.5-mini-instruct), the 10-seed paired difference COND-1 - COND-4 on K=32 Task C is >= +0.20 with 95% t-CI (df=9) strictly excluding 0, AND COND-4 K=32 Task C < 0.10.",
+      "threshold": {
+        "cross_family_slug": "phi35_mini",
+        "cond_a": "COND-1",
+        "cond_b": "COND-4",
+        "k_eval": 32,
+        "min_paired_delta": 0.20,
+        "require_ci_excludes_zero": true,
+        "max_cond4_acc": 0.10
+      }
+    },
+    {
+      "id": "C1BA4-P04",
+      "hypothesis": "Cross-Family Non-Exclusivity vs Factorized Non-LLM Reference CTRL-06G",
+      "statement": "Both Qwen2.5-3B (4-bit NF4) and Phi-3.5-mini-instruct (fp16) satisfy G_factorized = A_L - A_CTRL06G <= 0.0 on K=32 COND-1 Task C (CTRL-06G = 1.000).",
+      "threshold": {
+        "condition": "COND-1",
+        "k_eval": 32,
+        "max_g_factorized": 0.0,
+        "ctrl06g_reference": 1.0
+      }
+    }
+  ],
+  "exploratory_diagnostics": [
+    "3B fp16 vs 3B 4-bit NF4 paired quantization comparison across COND-1..4 (Regex & Strict)",
+    "Cross-family comparison (Qwen2.5-3B fp16 / 4-bit vs Phi-3.5-mini-instruct fp16)",
+    "Within-class generalization (Task B-seen) vs unseen compositional generalization (Task C) separation",
+    "Attribute a vs b asymmetry (a_ok_b_err vs a_err_b_ok) on COND-1 and COND-4",
+    "K=16 vs K=32 monotonicity check (Regex vs Strict Exact Match)"
+  ]
+}
