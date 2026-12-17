@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0",
+  "version": "paper_v02",
+  "total_inference_records": 88960,
+  "cond4_k32_taskc_regex_range": [
+    0.0046875,
+    0.0515625
+  ],
+  "ctrl06g_reference": {
+    "COND-1_K32_TaskC": 1.0,
+    "COND-2_K32_TaskC": 1.0,
+    "COND-3_K32_TaskC": 0.0015625,
+    "COND-4_K32_TaskC": 0.0,
+    "COND-4_K32_TaskB_seen": 0.2713541666666667
+  },
+  "runs": [
+    {
+      "slug": "smollm2_1p7b_fp16_t4",
+      "short": "SmolLM2-1.7B (fp16, T4)",
+      "cycle": "1B-A2",
+      "family": "SmolLM2",
+      "records": 15680,
+      "COND1_K32_C_regex": 0.13125,
+      "COND1_K32_C_strict": 0.128125,
+      "COND2_K32_C_regex": 0.040625,
+      "COND3_K32_C_regex": 0.025,
+      "COND4_K32_C_regex": 0.0515625,
+      "COND4_K32_C_strict": 0.046875,
+      "COND4_K32_Bseen_regex": 0.165625,
+      "COND1_minus_COND4_regex": 0.07968750000000001,
+      "G_factorized": -0.86875
+    },
+    {
+      "slug": "qwen25_1p5b_fp16_t4",
+      "short": "Qwen2.5-1.5B (fp16, T4)",
+      "cycle": "1B-A2",
+      "family": "Qwen2.5",
+      "records": 15680,
+      "COND1_K32_C_regex": 0.54375,
+      "COND1_K32_C_strict": 0.54375,
+      "COND2_K32_C_regex": 0.13125,
+      "COND3_K32_C_regex": 0.0,
+      "COND4_K32_C_regex": 0.00625,
+      "COND4_K32_C_strict": 0.00625,
+      "COND4_K32_Bseen_regex": 0.315625,
+      "COND1_minus_COND4_regex": 0.5375,
+      "G_factorized": -0.45625000000000004
+    },
+    {
+      "slug": "qwen25_3b_fp16_t4",
+      "short": "Qwen2.5-3B (fp16, T4)",
+      "cycle": "1B-A3",
+      "family": "Qwen2.5",
+      "records": 11520,
+      "COND1_K32_C_regex": 0.94375,
+      "COND1_K32_C_strict": 0.8953125,
+      "COND2_K32_C_regex": 0.2359375,
+      "COND3_K32_C_regex": 0.0703125,
+      "COND4_K32_C_regex": 0.0046875,
+      "COND4_K32_C_strict": 0.0046875,
+      "COND4_K32_Bseen_regex": 0.4875,
+      "COND1_minus_COND4_regex": 0.9390625,
+      "G_factorized": -0.05625000000000002
+    },
+    {
+      "slug": "qwen25_3b_fp16_a100_80g",
+      "short": "Qwen2.5-3B (fp16, A100-80G)",
+      "cycle": "1B-A4b",
+      "family": "Qwen2.5",
+      "records": 11520,
+      "COND1_K32_C_regex": 0.94375,
+      "COND1_K32_C_strict": 0.8953125,
+      "COND2_K32_C_regex": 0.2328125,
+      "COND3_K32_C_regex": 0.071875,
+      "COND4_K32_C_regex": 0.0046875,
+      "COND4_K32_C_strict": 0.0046875,
+      "COND4_K32_Bseen_regex": 0.490625,
+      "COND1_minus_COND4_regex": 0.9390625,
+      "G_factorized": -0.05625000000000002
+    },
+    {
+      "slug": "qwen25_3b_nf4_a100_40g",
+      "short": "Qwen2.5-3B (4-bit NF4, A100-40G)",
+      "cycle": "1B-A4",
+      "family": "Qwen2.5",
+      "records": 11520,
+      "COND1_K32_C_regex": 0.878125,
+      "COND1_K32_C_strict": 0.3734375,
+      "COND2_K32_C_regex": 0.1078125,
+      "COND3_K32_C_regex": 0.05,
+      "COND4_K32_C_regex": 0.0453125,
+      "COND4_K32_C_strict": 0.009375,
+      "COND4_K32_Bseen_regex": 0.38125,
+      "COND1_minus_COND4_regex": 0.8328125000000001,
+      "G_factorized": -0.12187499999999996
+    },
+    {
+      "slug": "qwen25_7b_nf4_t4",
+      "short": "Qwen2.5-7B (4-bit NF4, T4)",
+      "cycle": "1B-A3",
+      "family": "Qwen2.5",
+      "records": 11520,
+      "COND1_K32_C_regex": 0.9703125,
+      "COND1_K32_C_strict": 0.9703125,
+      "COND2_K32_C_regex": 0.15625,
+      "COND3_K32_C_regex": 0.0578125,
+      "COND4_K32_C_regex": 0.009375,
+      "COND4_K32_C_strict": 0.009375,
+      "COND4_K32_Bseen_regex": 0.7625,
+      "COND1_minus_COND4_regex": 0.9609375,
+      "G_factorized": -0.029687499999999978
+    },
+    {
+      "slug": "phi35_mini_fp16_a100_40g",
+      "short": "Phi-3.5-mini (fp16, A100-40G)",
+      "cycle": "1B-A4",
+      "family": "Phi-3.5",
+      "records": 11520,
+      "COND1_K32_C_regex": 0.8078125,
+      "COND1_K32_C_strict": 0.8078125,
+      "COND2_K32_C_regex": 0.0671875,
+      "COND3_K32_C_regex": 0.0078125,
+      "COND4_K32_C_regex": 0.0078125,
+      "COND4_K32_C_strict": 0.0078125,
+      "COND4_K32_Bseen_regex": 0.728125,
+      "COND1_minus_COND4_regex": 0.8,
+      "G_factorized": -0.19218749999999996
+    }
+  ],
+  "quantization_cell_decomposition_N640": {
+    "A100_80GB_fp16": {
+      "n": 640,
+      "regex_ok": 604,
+      "strict_ok": 573,
+      "regex_pass_strict_fail": 31,
+      "output_prefix_cnt": 31
+    },
+    "A100_40GB_4bit_NF4": {
+      "n": 640,
+      "regex_ok": 562,
+      "strict_ok": 239,
+      "regex_pass_strict_fail": 323,
+      "output_prefix_cnt": 323
+    },
+    "total_strict_drop_pt": 52.19,
+    "regex_drop_pt": 6.56,
+    "prefix_gap_expansion_pt": 45.63,
+    "prefix_gap_share_pct": 87.4,
+    "prefix_ratio_cell": 10.42
+  },
+  "mechanical_checks_pass": true,
+  "files_generated": [
+    "paper\\figures\\fig1_representation_and_generalization.png",
+    "paper\\figures\\fig1_representation_and_generalization.pdf",
+    "paper\\figures\\fig2_quantization_format_decomposition.png",
+    "paper\\figures\\fig2_quantization_format_decomposition.pdf",
+    "paper\\figures\\fig3_shot_scaling_curves.png",
+    "paper\\figures\\fig3_shot_scaling_curves.pdf",
+    "paper\\tables\\master_summary_table.md"
+  ]
+}
