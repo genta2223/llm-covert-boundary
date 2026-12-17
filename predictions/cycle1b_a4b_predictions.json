@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A4b (Matched-Hardware A100 fp16 Quantization Control)",
+  "lock_status": "LOCKED_BEFORE_EXECUTION",
+  "locked_timestamp_utc": "2026-12-17T13:12:00+00:00",
+  "model": {
+    "slug": "qwen25_3b_fp16_a100",
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "quantization": "none (fp16)",
+    "required_batch_size": 32,
+    "required_gpu_substring": "A100"
+  },
+  "K_values": [0, 16, 32],
+  "conditions": ["COND-1", "COND-2", "COND-3", "COND-4"],
+  "seeds": [201, 202, 203, 204, 205, 206, 207, 208, 209, 210],
+  "allowed_verdicts": ["SUPPORTED", "FALSIFIED", "INCONCLUSIVE", "NOT_TESTED", "INVALIDATED_BY_CONFOUND"],
+  "predictions": [
+    {
+      "id": "C1BA4B-P01",
+      "hypothesis": "Integrity & Matched-Hardware Execution (A100, bs=32, oom=0)",
+      "statement": "qwen25_3b_fp16_a100 completes all 11,520 items on an A100 GPU with bs=32 and oom=0 across all 4 conditions, loaded hf_commit_hash matches pinned_revision, source prompts SHA-256 matches, 0 field mismatches, 0 duplicates, 0 missing tokens, and Regex & Strict Exact Match are reported alongside each other.",
+      "threshold": {
+        "required_items": 11520,
+        "required_gpu_substring": "A100",
+        "required_batch_size": 32,
+        "max_oom_fallbacks": 0,
+        "require_pinned_revision_match": true,
+        "require_sha256_match": true,
+        "max_field_mismatches": 0,
+        "max_duplicates": 0
+      }
+    },
+    {
+      "id": "C1BA4B-P02",
+      "hypothesis": "Hardware Reproducibility (A100 fp16 vs T4 fp16)",
+      "statement": "Under identical fp16 precision and checkpoint, the absolute difference between A100 fp16 and T4 fp16 (1B-A3) on K=32 COND-1 Task C is <= 0.03 for BOTH Regex (ref 0.94375) and Strict Exact Match (ref 0.8953125).",
+      "threshold": {
+        "t4_fp16_cond1_k32_taskc_regex": 0.94375,
+        "t4_fp16_cond1_k32_taskc_strict": 0.8953125,
+        "max_abs_diff_regex": 0.03,
+        "max_abs_diff_strict": 0.03
+      }
+    },
+    {
+      "id": "C1BA4B-P03",
+      "hypothesis": "Matched-Hardware Quantization Effect (A100 4-bit NF4 vs A100 fp16)",
+      "statement": "Under matched A100 hardware and bs=32, (1) BOTH A100 fp16 and A100 4-bit NF4 (0.8328125) maintain Regex COND-1 - COND-4 >= +0.70 on K=32 Task C, AND (2) 4-bit NF4 produces a Strict Exact Match drop (A100 4-bit - A100 fp16) <= -0.20 on K=32 COND-1 Task C with 10-seed paired 95% t-CI upper bound < 0 (confirming strict format degradation is quantization-driven rather than hardware-driven).",
+      "threshold": {
+        "min_regex_cond1_minus_cond4_both": 0.70,
+        "a100_4bit_regex_cond1_minus_cond4": 0.8328125,
+        "max_strict_diff_4bit_minus_fp16": -0.20,
+        "require_strict_ci_below_zero": true
+      }
+    }
+  ]
+}

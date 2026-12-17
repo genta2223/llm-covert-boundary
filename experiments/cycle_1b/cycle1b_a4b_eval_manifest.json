@@ -1,0 +1,181 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A4b (Matched-Hardware A100 fp16 Quantization Control)",
+  "timestamp_utc": "2026-12-17T13:12:00+00:00",
+  "source_prompts_compact_gz_path": "experiments/cycle_1b/cycle1b_a2_prompts_compact.json.gz",
+  "source_prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+  "K_values_subset": [
+    0,
+    16,
+    32
+  ],
+  "conditions": [
+    "COND-1",
+    "COND-2",
+    "COND-3",
+    "COND-4"
+  ],
+  "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+  ],
+  "total_eval_items_per_model": 11520,
+  "counts_by_condition_and_K": {
+    "COND-1": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-2": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-3": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-4": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    }
+  },
+  "pinned_model": {
+    "slug": "qwen25_3b_fp16_a100",
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "family": "Qwen2.5",
+    "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "last_modified_utc": "2024-09-25T12:33:00.000Z",
+    "gated": false,
+    "precision": "fp16",
+    "quantization": "none",
+    "trust_remote_code": false,
+    "required_batch_size": 32,
+    "required_gpu_substring": "A100",
+    "evaluation_role": "Matched-hardware A100 fp16 control for isolating hardware (T4 vs A100) vs quantization (fp16 vs 4-bit NF4)"
+  },
+  "reference_baselines": {
+    "qwen25_3b_fp16_t4_1b_a3": {
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "gpu": "Tesla T4",
+      "quantization": "none",
+      "batch_size": 32,
+      "COND-1_K32_TaskC_mean": 0.94375,
+      "COND-1_K32_TaskC_per_seed": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.984375,
+        0.765625,
+        0.78125,
+        0.90625,
+        1.0
+      ],
+      "COND-1_K32_TaskC_strict_mean": 0.8953125,
+      "COND-1_K32_TaskC_strict_per_seed": [
+        1.0,
+        1.0,
+        1.0,
+        0.703125,
+        0.96875,
+        0.859375,
+        0.765625,
+        0.78125,
+        0.90625,
+        0.96875
+      ],
+      "COND-2_K32_TaskC_mean": 0.2359375,
+      "COND-3_K32_TaskC_mean": 0.0703125,
+      "COND-4_K32_TaskC_mean": 0.0046875,
+      "COND-4_K32_TaskC_per_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.015625,
+        0.0,
+        0.0,
+        0.0,
+        0.03125,
+        0.0
+      ],
+      "COND1_minus_COND4_K32_TaskC_regex_mean": 0.9390625
+    },
+    "qwen25_3b_4bit_a100_1b_a4": {
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "quantization": "bitsandbytes_nf4_4bit",
+      "batch_size": 32,
+      "COND-1_K32_TaskC_mean": 0.878125,
+      "COND-1_K32_TaskC_per_seed": [
+        0.953125,
+        0.953125,
+        0.984375,
+        0.859375,
+        0.890625,
+        0.828125,
+        0.796875,
+        0.671875,
+        0.84375,
+        1.0
+      ],
+      "COND-1_K32_TaskC_strict_mean": 0.3734375,
+      "COND-1_K32_TaskC_strict_per_seed": [
+        0.921875,
+        0.4375,
+        0.34375,
+        0.34375,
+        0.203125,
+        0.0625,
+        0.671875,
+        0.265625,
+        0.125,
+        0.359375
+      ],
+      "COND-2_K32_TaskC_mean": 0.1078125,
+      "COND-3_K32_TaskC_mean": 0.05,
+      "COND-4_K32_TaskC_mean": 0.0453125,
+      "COND-4_K32_TaskC_per_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.09375,
+        0.15625,
+        0.203125
+      ],
+      "COND-4_K32_TaskC_strict_mean": 0.009375,
+      "COND-4_K32_TaskC_strict_per_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0625,
+        0.03125,
+        0.0
+      ],
+      "COND1_minus_COND4_K32_TaskC_regex_mean": 0.8328125
+    }
+  }
+}
