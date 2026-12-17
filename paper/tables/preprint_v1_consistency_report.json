@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "version": "v1.0-rc1",
+  "timestamp_utc": "2026-12-17T15:28:59.316922+00:00",
+  "source_metrics_sha256": "cbb33ba2d0a7b2d81f8f0db455259babab810b2bd337a2f57b4217314858b782",
+  "preprint_md_sha256": "198758d4f0d4322d22b56e26d12e2adab694829827050abdd7ea18e0ae5c4ae1",
+  "preprint_tex_sha256": "63042cf75f1e5bb384f475ed582aeda173a0ab445d12f4e1cc889af907c025fe",
+  "numeric_checks_all_pass": true,
+  "caveat_checks_all_pass": true,
+  "references_check": {
+    "md_refs": 12,
+    "tex_bibitems": 12,
+    "pass": true
+  },
+  "all_checks_pass": true,
+  "numeric_checks": {
+    "total_inference_records": {
+      "tokens": [
+        "88,960"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "smollm2_strict_COND1_K32_C": {
+      "tokens": [
+        "0.1281"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "smollm2_strict_COND4_K32_C": {
+      "tokens": [
+        "0.0469"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "smollm2_regex_COND4_K32_C": {
+      "tokens": [
+        "0.0516"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "qwen15_COND1_K32_C": {
+      "tokens": [
+        "0.5437"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "qwen3b_fp16_COND1_K32_C": {
+      "tokens": [
+        "0.9437",
+        "0.8953"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "qwen3b_nf4_COND1_K32_C": {
+      "tokens": [
+        "0.8781",
+        "0.3734"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "qwen7b_nf4_COND1_K32_C": {
+      "tokens": [
+        "0.9703",
+        "0.7625"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "phi35_COND1_COND4_Bseen": {
+      "tokens": [
+        "0.8078",
+        "0.0078",
+        "0.7281"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "ctrl06g_COND4_Bseen": {
+      "tokens": [
+        "0.2714"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "cond4_regex_range": {
+      "tokens": [
+        "0.0047",
+        "0.0516"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    },
+    "quant_decomp_pt": {
+      "tokens": [
+        "52.19",
+        "6.56",
+        "45.63",
+        "87.4",
+        "10.42"
+      ],
+      "md_ok": true,
+      "tex_ok": true,
+      "md_missing": [],
+      "tex_missing": [],
+      "pass": true
+    }
+  },
+  "caveat_checks": {
+    "independent_uniform_nuisance": {
+      "pattern": "independent uniform nuisance bits",
+      "md_ok": true,
+      "tex_ok": true,
+      "pass": true
+    },
+    "human_not_tested": {
+      "pattern": "NOT[_\\\\]+TESTED",
+      "md_ok": true,
+      "tex_ok": true,
+      "pass": true
+    },
+    "vram_40gb_vs_80gb_caveat": {
+      "pattern": "40GB.*80GB",
+      "md_ok": true,
+      "tex_ok": true,
+      "pass": true
+    },
+    "three_model_families": {
+      "pattern": "3 model families",
+      "md_ok": true,
+      "tex_ok": true,
+      "pass": true
+    },
+    "status_banner_rc1": {
+      "pattern": "LIMITED PREPRINT CANDIDATE v1\\.0-rc1",
+      "md_ok": true,
+      "tex_ok": true,
+      "pass": true
+    },
+    "bhattamishra_empirical_limit": {
+      "pattern": "empirical limitation under tested experimental conditions",
+      "md_ok": true,
+      "tex_ok": true,
+      "pass": true
+    },
+    "ctrl06g_scoped_non_exclusivity": {
+      "pattern": "tested synthetic conditions",
+      "md_ok": true,
+      "tex_ok": true,
+      "pass": true
+    }
+  }
+}

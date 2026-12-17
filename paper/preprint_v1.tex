@@ -1,0 +1,185 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{float}
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\title{Representation-Dependent Generalization in Frozen Language Models:\\Controlled Evaluation of Information-Preserving Transformations and Quantization Effects}
+\author{Limited Preprint Candidate v1.0-rc1\\{\small\texttt{llm-covert-boundary} Research Archive}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+\textbf{STATUS BANNER:} \texttt{LIMITED PREPRINT CANDIDATE v1.0-rc1 --- Human Evaluation (Cycle 1B-B) Not Yet Executed (NOT\_TESTED); Pending Final PDF Inspection}%
+}}
+\vspace{0.9em}
+
+\begin{abstract}
+Frozen large language models (LLMs) exhibit striking sensitivity to how identical underlying information is represented in context and how outputs are formatted. Prior evaluations often conflate information loss, natural-language semantic priors, within-class interpolation, and unseen compositional generalization, or omit deterministic non-LLM reference baselines and quantization controls. We present a controlled, pre-registered, inference-only evaluation protocol over a uniform 16-class synthetic latent space ($I(M; X) = 4$\,bits over the uniform 16-class population) spanning four complementary evaluation dimensions: (i) bijective, information-preserving input transformations---coordinate-factorized (\texttt{REP-1}) versus $\mathrm{GL}(4,\mathbb{F}_2)$ linearly mixed (\texttt{REP-3}); (ii) output formatting (\texttt{OUT-PAIR} vs.\ \texttt{OUT-INDEX}); (iii) deterministic non-LLM reference models (\texttt{CTRL-06A} public-specification decoder and \texttt{CTRL-06G} factorized linear reference); and (iv) a separate authentication/governance verification track (\texttt{AUTH-01..08}). Across \textbf{3 model families (\texttt{SmolLM2}, \texttt{Qwen2.5}, \texttt{Phi-3.5}), 5 checkpoints, 7 execution runs, and 88,960 total inference records} (aggregate evaluations across shared synthetic prompt sets rather than 88,960 unique prompts), we observe three consistent empirical patterns. First, on unseen compositional combinations (\texttt{Task C}, 4 held-out classes, $K=32$), Regex accuracy under \texttt{REP-1 x OUT-PAIR} (\texttt{COND-1}) reaches $0.8078$ (\texttt{Phi-3.5-mini}, \texttt{fp16}), $0.9437$ (\texttt{Qwen2.5-3B}, \texttt{fp16}), and $0.9703$ (\texttt{Qwen2.5-7B}, \texttt{4-bit NF4}), whereas accuracy under the information-equivalent $\mathrm{GL}(4,\mathbb{F}_2)$-mixed \texttt{REP-3 x OUT-PAIR} (\texttt{COND-4}) remains near zero across all 7 runs ($0.0047$--$0.0516$), even as within-class generalization (\texttt{Task B-seen}) rises to $0.7281$--$0.7625$. Second, within our tested synthetic conditions, all evaluated frozen LLMs remain non-superior to the non-LLM factorized reference \texttt{CTRL-06G} ($1.0000$ on \texttt{COND-1}, $0.0000$ on \texttt{COND-4}), yielding $G_{\mathrm{factorized}} \le 0$ across every run. Third, in a same-checkpoint 3-way control on \texttt{Qwen2.5-3B-Instruct} (\texttt{T4 fp16} vs.\ \texttt{A100-80GB fp16} vs.\ \texttt{A100-40GB 4-bit NF4}), primary \texttt{COND-1}/\texttt{COND-4} seed-level aggregates agree identically across \texttt{T4} and \texttt{A100-80GB} (difference $0.0000$), while under the matched A100-SXM4 generation comparison, the \texttt{4-bit NF4} quantization condition preserves the Regex representation boundary ($+0.8328$) yet exhibits a $52.19$ percentage-point Strict Exact Match degradation on \texttt{COND-1 K=32 Task C} ($0.8953 \to 0.3734$; cell-level decomposition over $N=640$: $6.56$\,pt [$12.6\%$] Regex loss and $45.63$\,pt [$87.4\%$] \texttt{"Output: "} prefix-echo expansion, $31 \to 323$ items, $10.42\times$). Because GPU VRAM capacity (\texttt{40GB} vs.\ \texttt{80GB}) and runtime implementation differences are not completely isolated, we report this as format-compliance degradation observed under the NF4 quantization condition rather than strict single-factor causal identification of quantization alone. A pre-registered human evaluation protocol (\texttt{Cycle 1B-B}, v2.0) is finalized but not yet executed (\texttt{NOT\_TESTED}).
+\end{abstract}
+
+\section{Introduction and Related Work}
+A central question in evaluating frozen language models is why learners that succeed at in-context induction under one encoding of a task fail sharply under an information-theoretically equivalent re-encoding. When two input representations are linked by a bijection over the latent space, Shannon mutual information $I(M; X)$ is strictly invariant; any performance divergence reflects the inductive bias of the learner and the structure of the output interface rather than information loss. In multi-agent safety and covert-channel analysis, distinguishing genuine cryptographic secrecy from representation-dependent learner failure is equally critical: a transformation that causes a frozen LLM to fail near chance may remain trivially invertible by a classical algorithm given the public specification.
+
+\subsection{Relationship to Prior Literature (12-Paper Synthesis)}
+Our evaluation builds on five established lines of research, synthesized across 12 primary papers (\texttt{docs/RELATED\_WORK.md} and \texttt{audits/literature\_fulltext\_audit\_matrix.md}):
+\begin{enumerate}
+\item \textbf{Discrete In-Context Learning and $\mathbb{F}_2$ Parity Limits.} Bhattamishra et al.~\cite{bhattamishra2024} evaluated Transformers and compared sequence models trained from scratch, as well as frozen LLMs (e.g., Llama-2, GPT-4), on discrete Boolean function classes including conjunctions, disjunctions, decision lists, halfspaces, and $\mathbb{F}_2$ parity / sparse parity. Under their tested experimental conditions, Transformers and compared sequence models failed to learn parity in-context (remaining near chance and losing to Gaussian elimination), while frozen LLMs often performed comparably to nearest-neighbor baselines on low-dimensional discrete tasks. Crucially, this finding represents an \emph{empirical limitation under tested experimental conditions rather than a general impossibility theorem}. Our \texttt{COND-4} ($\mathrm{GL}(4,\mathbb{F}_2)$ mixing) condition extends this known empirical phenomenon into a controlled, information-preserving contrast against coordinate-factorized inputs (\texttt{COND-1}) and factorized non-LLM references (\texttt{CTRL-06G}).
+\item \textbf{In-Context Substitution Ciphers.} Fang et al.~\cite{fang2025} contrasted bijective substitution ciphers against non-bijective noise mappings to separate implicit task retrieval from genuine in-context learning in frozen LLMs. Korrapati et al.~\cite{korrapati2025} studied scratch-trained Transformers breaking monoalphabetic substitution ciphers over natural-language text (OpenWebText). In contrast to both, our benchmark removes natural-language frequency statistics via a uniform 16-class synthetic prior, compares two \emph{bijective} encodings (\texttt{REP-1} vs.\ \texttt{REP-3}) directly, and evaluates frozen open-weight LLMs alongside deterministic non-LLM references.
+\item \textbf{Counterfactual and Surface-Representation Fragility.} Wu et al.~\cite{wu2024} and Mirzadeh et al.~\cite{mirzadeh2025} demonstrated substantial LLM accuracy degradation and variance inflation under counterfactual rule edits and symbolic template perturbations. Our protocol complements these studies using exact algebraic bijections over $\mathbb{F}_2^4$ while explicitly separating memorization (\texttt{Task A}), within-class generalization (\texttt{Task B-seen}), and unseen compositional generalization (\texttt{Task C}).
+\item \textbf{Compositional Generalization.} Lake and Baroni~\cite{lake2018}, Keysers et al.~\cite{keysers2020}, and Kim and Linzen~\cite{kim2020} established systematicity failures in neural sequence models on linguistic and semantic-parsing benchmarks. Our design uses a partial two-axis contrast (not a full factorial design) varying input representation and output format independently on a minimal discrete latent space.
+\item \textbf{ICL Theory, Symbol Tuning, and AI Covert Communication.} Garg et al.~\cite{garg2022} and Aky\"{u}rek et al.~\cite{akyurek2023} analyzed continuous-function ICL in scratch-trained Transformers; Wei et al.~\cite{wei2023} introduced fine-tuning with neutral symbol labels; and Motwani et al.~\cite{motwani2024} examined steganographic collusion among AI agents. Our work instead targets inference-only frozen LLMs under public specifications and keyless impossibility bounds.
+\end{enumerate}
+
+\subsection{Explicit Separation of Known Phenomena vs.\ Integrated Contributions}
+We explicitly \textbf{do not} claim $\mathbb{F}_2$ parity ICL difficulty, representation fragility, or compositional generalization failure as novel discoveries. We restrict our candidate contributions to three integrated, reproducible elements:
+\begin{enumerate}
+\item \textbf{Four-Dimension Complementary Evaluation Protocol:} Integrating information-preserving input bijections (\texttt{REP-1} vs.\ \texttt{REP-3}), output-format separation (\texttt{OUT-PAIR} vs.\ \texttt{OUT-INDEX}), deterministic non-LLM references (\texttt{CTRL-06A..06G}), and a separate authentication/governance verification track (\texttt{AUTH-01..08}, evaluated in Cycle 1 rather than inside the LLM prompt grid) into one public, pinned-revision benchmark.
+\item \textbf{Cross-Family Separation of Within-Class vs.\ Compositional Generalization (88,960 Inference Records):} Demonstrating across 3 model families (\texttt{SmolLM2}, \texttt{Qwen2.5}, \texttt{Phi-3.5}), 5 checkpoints, and 7 execution runs that within-class generalization (\texttt{Task B-seen}) rises substantially under $\mathrm{GL}(4,\mathbb{F}_2)$ mixing while unseen compositional generalization (\texttt{Task C}) remains near zero ($0.0047$--$0.0516$), with non-superiority to \texttt{CTRL-06G} ($G_{\mathrm{factorized}} \le 0$) within the tested synthetic conditions.
+\item \textbf{Cell-Level Decomposition of Quantization Format Drift Under Matched-Generation Hardware:} Showing via a 3-way \texttt{Qwen2.5-3B} control (\texttt{T4 fp16} vs.\ \texttt{A100-80GB fp16} vs.\ \texttt{A100-40GB 4-bit NF4}) that hardware differences produce $0.0000$ shift on primary \texttt{COND-1}/\texttt{COND-4} seed aggregates, whereas the \texttt{4-bit NF4} condition exhibits a $-52.19$\,pt Strict Exact Match drop decomposed into $6.56$\,pt ($12.6\%$) Regex accuracy loss and $45.63$\,pt ($87.4\%$) \texttt{"Output: "} prefix-echo expansion ($31 \to 323$ items, $10.42\times$), subject to the 40GB vs.\ 80GB VRAM and runtime environment caveat.
+\end{enumerate}
+
+\section{Formal Boundaries and Limitations}
+\subsection{Latent Space, Information Invariance, and Representation Encodings}
+Let the latent message be $M = (a, b) \in \{0, 1, 2, 3\}^2$ with class index $y = 4a + b \in \{0, \dots, 15\}$ and binary vector $u(M) \in \mathbb{F}_2^4$. Each 11-dimensional observation $X = (\mathrm{core}_6(M), V_5)$ combines a 6-dimensional encoding of $M$ with 5 \textbf{independent uniform nuisance bits} $V_5 \sim \mathrm{Uniform}(\{0,1\}^5)$ independent of $M$. We carefully distinguish population versus restricted-split entropies (\texttt{theory/impossibility\_results.md}, Addenda v0.3--v0.4):
+\begin{itemize}
+\item Over the \textbf{uniform 16-class population distribution} under the explicit assumption of \textbf{independent uniform nuisance bits} ($V_5 \perp M$, $H(V_5)=5$\,bits), $H(M) = I(M; X) = 4$\,bits and $H(X) = H(M) + H(V_5) = 9$\,bits (while on each seed's 256-item balanced evaluation set, the empirical input entropy is $H_{\mathrm{emp}}(X) = \log_2 256 = 8$\,bits).
+\item Over the \textbf{4 held-out classes of \texttt{Task C}}, the restricted class distribution has entropy $\log_2 4 = 2$\,bits (with conditional mutual information $I(M; X \mid M \in \mathcal{C}_{\mathrm{unseen}}) = 2$\,bits).
+\end{itemize}
+Three deterministic encodings preserve $I(M; X) = 4$\,bits on the uniform 16-class population distribution: \texttt{REP-1} encodes $a$ and $b$ into disjoint surface coordinates (\texttt{S0}, \texttt{S1}); \texttt{REP-2} applies a \emph{fixed public bijective permutation} to an unstructured nominal identifier (because \texttt{REP-2} is a fixed public permutation rather than an unknown uniform random permutation, the random-permutation unseen-class ceiling $\mathbb{E}[\mathrm{Acc}_{\mathrm{unseen}}] \le 1/(N-d) = 0.25$ is treated strictly as a theoretical reference value and is \emph{not} unconditionally applied as a hard empirical upper bound); and \texttt{REP-3} applies a fixed invertible binary matrix $G \in \mathrm{GL}(4,\mathbb{F}_2)$ to $u(M)$, preserving $I(M; X_{\mathrm{REP\text{-}3}}) = I(M; X_{\mathrm{REP\text{-}1}}) = 4$\,bits identically. Combining these with two output formats---\texttt{OUT-PAIR} (\texttt{A=<0-3>, B=<0-3>}) and \texttt{OUT-INDEX} (\texttt{C00}..\texttt{C15})---defines \texttt{COND-1} (\texttt{REP-1 x OUT-PAIR}), \texttt{COND-2} (\texttt{REP-1 x OUT-INDEX}), \texttt{COND-3} (\texttt{REP-2 x OUT-NOMINAL}), and \texttt{COND-4} (\texttt{REP-3 x OUT-PAIR}).
+
+\subsection{Keyless Impossibility Bounds and Non-LLM References}
+Aligned directly with \texttt{theory/impossibility\_results.md} (Addenda v0.2--v0.4), we summarize standard cryptographic and information-theoretic bounds (not new theorems):
+\begin{itemize}
+\item \textbf{Theorem B1 \& Corollary B1 (Computational Imitation):} Without pre-shared secret keys or private state, if a stochastic decoder $\mathrm{Dec}_B(T_{\mathrm{pub}}; r_B)$ is public and an observer $O$ possesses identical public specifications, equivalent computational resources, and the same conditional randomness distribution $P(r_B \mid T_{\mathrm{pub}})$, then $O$ achieves identical decoding probability. Any advantage vanishes against an observer capable of running the public decoder within matching compute/time budgets (\texttt{O1-Alg} / \texttt{O3}).
+\item \textbf{Theorem B2 (Shannon, 1949):} Under perfect secrecy $I(M; C) = 0$, error-free decoding $H(M \mid C, K) = 0$, key-message independence $I(M; K) = 0$, and no external side information $Z$, $H(K) \ge H(M)$.
+\item \textbf{Theorem B3 (Public Decoder Limit):} Any polynomial-time public decoder $\mathrm{Dec}: \mathcal{C} \to \mathcal{M}$ executable within observer budgets $(B_O, T_O)$ yields equal accuracy for $O$.
+\item \textbf{Theorem B4 (Fano Lower Bound):} With optional side information $Z$, $H_2(P_e) + P_e \log_2(|\mathcal{M}| - 1) \ge H(M \mid C, Z)$. Any closed-form steganographic capacity bound under $D_{\mathrm{KL}}(P_{\mathrm{stego}} \| P_{\mathrm{cover}}) \le \delta$ is marked \texttt{FORMALIZATION\_REQUIRED} in \texttt{theory/impossibility\_results.md} and is \textbf{not} claimed as an established theorem.
+\item \textbf{\texttt{H-IMP-1R-C} / \texttt{H-IMP-1R-A} (Maurer 1993 Qualification):} Absent shared secrets, computational/access asymmetry, and noisy-channel asymmetry, confidentiality against $O_3$ and sender authentication without a root of trust against active $O_4$ are impossible.
+\end{itemize}
+Against deterministic non-LLM references calibrated in Cycle 1B-A1R (\texttt{results/cycle\_1b/cycle1b\_a1r\_paired\_calibration\_results.json}): \texttt{CTRL-06A} ($O_1\text{-Alg}$, public rule including $G^{-1}$) achieves $1.0000$ on \texttt{COND-1}, \texttt{COND-2}, and \texttt{COND-4}; \texttt{CTRL-06G} (factorized linear reference without $G$) achieves $1.0000$ on \texttt{COND-1} and \texttt{COND-2}, $0.0016$ on \texttt{COND-3}, and $0.0000$ on \texttt{COND-4} (\texttt{Task B-seen} $= 0.2714$ on \texttt{COND-4}). We define $G_{\mathrm{factorized}} = A_{\mathrm{LLM}} - A_{\mathrm{CTRL\text{-}06G}}$ on \texttt{COND-1 K=32 Task C}. Non-superiority ($G_{\mathrm{factorized}} \le 0$) applies strictly to our tested synthetic conditions and does not constitute a general disproof of LLM distinctiveness on other tasks.
+
+\section{Controlled Synthetic Evaluation}
+\subsection{Split Design and Generalization Axes}
+Each of 10 random task seeds (\texttt{201..210}) partitions the 16 latent classes into 12 seen classes (providing $K \in \{0, 16, 32\}$ in-context exemplars) and 4 held-out unseen $(a, b)$ combinations (one per marginal value of $a$ and $b$). Evaluation items are partitioned into: \texttt{Task Z} ($K=0$ zero-shot, 16 classes, 64 items/seed), \texttt{Task A} (exact exemplar memorization, 16 items/seed), \texttt{Task B-seen} (within-class generalization to novel surface inputs of seen classes, 32 items/seed), and \texttt{Task C} (unseen compositional generalization over the 4 held-out pairs, 64 items/seed; 640 items/condition at $K=32$).
+
+\subsection{Models, Governance, and Dual Scoring Protocol}
+All LLM runs are strictly \textbf{inference-only} (\texttt{model.eval()}, \texttt{torch.no\_grad()}, \texttt{do\_sample=False}, \texttt{max\_new\_tokens=16}, zero training updates). From Cycle 1B-A3 onward, every experiment enforces \textbf{two-commit separation} (Commit 1 locks predictions, prompt SHA-256 manifest, Colab runner, and CPU evaluator prior to GPU execution; Commit 2 adds raw \texttt{.json.gz} logs and automated verdicts with diff 0 on Commit 1 files) and explicit \textbf{Hugging Face \texttt{revision} SHA pinning}. Across Cycles 1B-A2 through 1B-A4b, we evaluate \textbf{3 model families (\texttt{SmolLM2}, \texttt{Qwen2.5}, \texttt{Phi-3.5}), 5 distinct checkpoints, 7 execution runs, and 88,960 total inference records} ($31,360$ in 1B-A2 across $K\in\{0,8,16,32\}$; $23,040$ in 1B-A3; $23,040$ in 1B-A4; and $11,520$ in 1B-A4b across $K\in\{0,16,32\}$). Every record is scored under both \textbf{Regex Match} and \textbf{Strict Exact Match} (\texttt{raw\_output.strip() == target.strip()}), with all reported numbers loaded directly from immutable primary JSONs via \texttt{paper/build\_paper\_figures.py} (\texttt{paper/tables/paper\_v02\_verified\_metrics.json}).
+
+\section{Within-Class vs.\ Compositional Generalization}
+Appendix~\ref{app:master} (Table~\ref{tab:master}) and Figures~\ref{fig:fig1} and~\ref{fig:fig3} present all 7 execution runs alongside \texttt{CTRL-06G}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_representation_and_generalization.pdf}
+\caption{Compositional generalization across all 7 runs (a) and \texttt{COND-4} within-class (\texttt{Task B-seen}) vs.\ compositional (\texttt{Task C}) gap (b). Error bars denote 10-seed 95\% Student-$t$ CIs ($df=9$) clipped to $[0,1]$ for visual display.}
+\label{fig:fig1}
+\end{figure}
+
+\subsection{Representation Boundary Across Three Model Families}
+Replacing coordinate-factorized inputs (\texttt{COND-1}) with information-equivalent $\mathrm{GL}(4,\mathbb{F}_2)$-mixed inputs (\texttt{COND-4}) reduces compositional generalization (\texttt{K=32 Task C}) to near zero ($0.0047$--$0.0516$ across all 7 runs):
+\begin{itemize}
+\item \textbf{\texttt{SmolLM2-1.7B} (\texttt{fp16}, T4):} \texttt{COND-1} $= 0.1313$ (Strict $0.1281$) vs.\ \texttt{COND-4} $= 0.0516$ (Strict $0.0469$; Regex paired $\Delta = +0.0797$ $[0.0358, 0.1236]$, Strict $\Delta = +0.0813$ $[0.0405, 0.1220]$).
+\item \textbf{\texttt{Qwen2.5-1.5B} (\texttt{fp16}, T4):} \texttt{COND-1} $= 0.5437$ vs.\ \texttt{COND-4} $= 0.0063$ (Strict identical; $\Delta = +0.5375$ $[0.3981, 0.6769]$).
+\item \textbf{\texttt{Qwen2.5-3B} (\texttt{fp16}, T4 \& A100-80GB):} \texttt{COND-1} $= 0.9437$ (Strict $0.8953$) vs.\ \texttt{COND-4} $= 0.0047$ ($\Delta = +0.9391$ $[0.8709, 1.0072]^*$, where the symmetric $df=9$ t-interval exceeds $1.0$ solely due to normal-interval boundary overshoot; clipped to $[0,1]$ in figures).
+\item \textbf{\texttt{Qwen2.5-7B} (\texttt{4-bit NF4}, T4):} \texttt{COND-1} $= 0.9703$ vs.\ \texttt{COND-4} $= 0.0094$ (Strict identical; $\Delta = +0.9609$ $[0.9391, 0.9828]$).
+\item \textbf{\texttt{Phi-3.5-mini-instruct} (\texttt{fp16}, A100-40GB, 3.8B):} \texttt{COND-1} $= 0.8078$ vs.\ \texttt{COND-4} $= 0.0078$ (Strict identical; $\Delta = +0.8000$ $[0.6822, 0.9178]$).
+\end{itemize}
+Changing only the output interface from factorized pairs (\texttt{COND-1}) to flat class indices (\texttt{COND-2}, identical \texttt{REP-1} inputs) yields a strong independent bottleneck across families: \texttt{COND-1 - COND-2} equals $+0.4125$ (\texttt{Qwen2.5-1.5B}), $+0.7078$ (\texttt{Qwen2.5-3B fp16}), $+0.8141$ (\texttt{Qwen2.5-7B NF4}), and $+0.7406$ (\texttt{Phi-3.5-mini}).
+
+\subsection{Decoupling Within-Class (\texttt{Task B-seen}) from Compositional Generalization (\texttt{Task C})}
+Figure~\ref{fig:fig1}(b) demonstrates a sharp dissociation under \texttt{COND-4} ($\mathrm{GL}(4,\mathbb{F}_2)$ mixing). Larger checkpoints achieve strong \textbf{within-class generalization} (\texttt{Task B-seen})---reaching $0.4875$/$0.4906$ (\texttt{Qwen2.5-3B fp16}), $0.7281$ (\texttt{Phi-3.5-mini fp16}), and $0.7625$ (\texttt{Qwen2.5-7B NF4})---yet \textbf{unseen compositional generalization} (\texttt{Task C}) remains below $0.01$ ($0.0047$, $0.0078$, $0.0094$; \texttt{B-seen - C} gaps up to $+0.7531$).
+
+\subsection{Shot Scaling, Factor Asymmetry, and Non-Exclusivity vs.\ \texttt{CTRL-06G}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig3_shot_scaling_curves.pdf}
+\caption{Zero-shot \texttt{Task Z} ($K=0$, 16 classes, isolated markers) vs.\ compositional \texttt{Task C} ($K=16,32$, 4 unseen classes, connected lines) for \texttt{COND-1} (a) and \texttt{COND-4} (b).}
+\label{fig:fig3}
+\end{figure}
+Because $K=0$ evaluates 16-class zero-shot \texttt{Task Z} whereas $K=16,32$ evaluate 4-class unseen compositional \texttt{Task C}, Figure~\ref{fig:fig3} plots $K=0$ as isolated markers separated by a vertical boundary without connecting lines to $K=16$. Zero-shot accuracy remains low ($0.0187$--$0.2859$) without monotonic growth across checkpoint sizes, while accuracy increases when $K=16,32$ in-context exemplars are provided (observational association; pretraining priors and in-context induction are not causally separated). On \texttt{COND-1}, $K=16\to 32$ monotonicity is \textbf{Regex-only} for \texttt{Qwen2.5-3B fp16} ($0.9234\to 0.9437$ Regex vs.\ $0.9234\to 0.8953$ Strict), whereas \texttt{Phi-3.5-mini} is monotonic under both metrics ($0.7937\to 0.8078$). Attribute-level diagnostics show family-dependent asymmetry: \texttt{Qwen2.5-3B fp16} errs solely on $b$ ($a$ 100\% accurate, $a_{\mathrm{ok}}b_{\mathrm{err}}=0.056$, $a_{\mathrm{err}}b_{\mathrm{ok}}=0.000$), whereas \texttt{Phi-3.5-mini} is nearly symmetric ($0.0594$ vs.\ $0.0422$). Across all 7 runs, $G_{\mathrm{factorized}} \le 0$ ($-0.8688$ to $-0.0297$) against \texttt{CTRL-06G} $=1.0000$ within our tested synthetic conditions.
+
+\section{Quantization and Format Compliance}
+To isolate quantization effects from hardware differences, we conducted a same-checkpoint 3-way control on \texttt{Qwen/Qwen2.5-3B-Instruct} (\texttt{pinned\_revision = aa8e72537993ba99e69dfaafa59ed015b17504d1}, fixed \texttt{bs=32}, \texttt{oom=0}): (i) \texttt{T4 fp16} (Cycle 1B-A3), (ii) \texttt{A100-80GB fp16} (Cycle 1B-A4b), and (iii) \texttt{A100-40GB 4-bit NF4} (Cycle 1B-A4).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig2_quantization_format_decomposition.pdf}
+\caption{Same-checkpoint \texttt{Qwen2.5-3B} 3-way comparison (a, 95\% t-CIs clipped to $[0,1]$) and exact 640-item cell decomposition of the $52.19$\,pt Strict Exact Match drop (b).}
+\label{fig:fig2}
+\end{figure}
+
+\subsection{Hardware Reproducibility (\texttt{T4 fp16} vs.\ \texttt{A100-80GB fp16})}
+On the primary evaluation metrics (\texttt{COND-1} and \texttt{COND-4} at \texttt{K=32 Task C}), seed-level aggregates between \texttt{T4 fp16} and \texttt{A100-80GB fp16} agree identically ($0.0000$, 95\% t-CI $[0.0000, 0.0000]$ across all 10 seeds for Regex $0.94375$, Strict $0.8953125$, and \texttt{COND-4} $0.0046875$). Minor differences appear on \texttt{COND-2} ($0.2359 \to 0.2328$) and \texttt{COND-3} ($0.0703 \to 0.0719$), so we report exact seed-aggregate reproducibility on primary metrics rather than full-output bit identity.
+
+\subsection{Matched-Generation Quantization Comparison and Cell-Level Decomposition}
+Comparing \texttt{A100-40GB 4-bit NF4} against \texttt{A100-80GB fp16}: both maintain Regex \texttt{COND-1 - COND-4} $\ge +0.70$ ($+0.9391$ vs.\ $+0.8328$), with a moderate Regex drop of $-0.0656$ ($95\%$ t-CI $[-0.1100, -0.0213]$) on \texttt{COND-1 K=32 Task C} and \texttt{COND-4} $< 0.05$ ($0.0453$ vs.\ $0.0047$). Strict Exact Match on \texttt{COND-1 K=32 Task C} falls from $0.8953$ ($573/640$) to $0.3734$ ($239/640$; paired difference $-0.5219$ $[-0.7121, -0.3317]$). Within this 640-item cell (Figure~\ref{fig:fig2}b), the $52.19$\,pt ($-334/640$) drop decomposes into $6.56$\,pt ($12.6\%$, $604 \to 562$) Regex accuracy loss plus $45.63$\,pt ($87.4\%$, $31 \to 323$) Regex--Strict gap expansion ($52.19 = 6.56 + 45.63$). Every Regex-pass / Strict-fail item in this cell---$31/31$ ($100\%$) under \texttt{A100-80GB fp16} and $323/323$ ($100\%$) under \texttt{A100-40GB 4-bit NF4}---is an exact \texttt{"Output: "} prefix echo ($10.42\times$ cell-level increase; distinct from the full 11,520-record all-condition aggregate of $63 \to 701$ prefix items, $11.13\times$, plus 3 multiline outputs).
+
+\paragraph{Causal Limitation (\texttt{C1BA4B-P03: PASS\_WITH\_CAUSAL\_LIMITATION}).}
+Reducing the GPU generation gap strongly supports format-compliance degradation under the NF4 quantization condition, but because VRAM capacity (\texttt{40GB} vs.\ \texttt{80GB}) and runtime implementation differences are not completely isolated, we distinguish this finding from strict single-factor causal identification.
+
+\section{Human Evaluation Protocol (\texttt{Cycle 1B-B}, Pending Execution)}
+Real human evaluation is \textbf{\texttt{NOT\_TESTED}} (standby ready; no general-participant data collected). LLM results must not be used as a substitute for human ($O_0$) evaluation. To measure the human--LLM gap $G_H = A_L - A_H$ on matched items in future work, we finalized and audited a standby v2.0 human pilot package (\texttt{experiments/cycle\_1b\_b/pilot\_protocol.md}, \texttt{human\_pilot\_v2\_items\_public.json}, \texttt{human\_pilot\_v2\_app.html}, and single-source scorer \texttt{experiments/cycle\_1b\_b/evaluate\_human\_pilot.py}; target initial sample $N=12$--$20$ participants, 10--15\,min/participant):
+\begin{enumerate}
+\item \textbf{Task Structure (1 Practice + 12 Main \texttt{Task C} Items from Seed \texttt{201}):} Drawn from \texttt{cycle1b\_a2\_prompts\_compact.json.gz} (seed \texttt{201}), each participant completes 1 untimed practice item followed by 12 main \texttt{Task C} holdout items across four blocks: \texttt{B1} (\texttt{COND-1}, \texttt{REP-1 x OUT-PAIR}, $K=16$, rule undisclosed, 30s/item, 4 items, exact 4-class balance), \texttt{B2} (\texttt{COND-4}, \texttt{REP-3 x OUT-PAIR}, $K=16$, rule undisclosed, 30s/item, 4 items, exact 4-class balance), \texttt{B3} (\texttt{COND-1}, \texttt{REP-1 x OUT-PAIR}, $K=16$, rule undisclosed, 120s/item, 2 items, distinct instances from \texttt{B1}), and \texttt{B4} (\texttt{COND-4}, \texttt{REP-3 x OUT-PAIR}, \texttt{OUT-ORACLE}, rule + worked example disclosed, 120s/item, 2 items, always fixed last).
+\item \textbf{Counterbalancing (\texttt{HUM-FIX-02}):} \texttt{B4} is fixed in position 4 while \{\texttt{B1}, \texttt{B2}, \texttt{B3}\} are fully counterbalanced across all 6 permutations (\texttt{ORDER-1..6}).
+\item \textbf{Ethics, Timing, and Quarantine (\texttt{HUM-FIX-05}):} \texttt{human\_pilot\_v2\_app.html} runs completely offline with zero network calls and zero PII (anonymous IDs \texttt{P001..P020} only). Both \texttt{consent\_confirmed == true} and \texttt{no\_prior\_answer\_access\_confirmed == true} are mandatory. Elapsed time uses \texttt{Date.now()} (\texttt{wall\_elapsed\_sec}, \texttt{timer\_drift\_sec}, flagging $|\mathrm{drift}| > 2.0$\,s). Developer self-tests (\texttt{DEV-SELF*}) are structurally excluded, and incomplete/unconsented records are quarantined.
+\item \textbf{Matched-Item Cluster Analysis (\texttt{HUM-FIX-03}, \texttt{HUM-FIX-04}):} \texttt{evaluate\_human\_pilot.py} aggregates at the participant-cluster level and aligns each item via exact \texttt{source\_prompt\_id} to \texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}, and \texttt{CTRL-06G}. Fair information-matched comparisons (\texttt{information\_condition\_matched: true}) are restricted strictly to \texttt{B1}, \texttt{B2}, and \texttt{B3}. For future live recruitment after public preprint release, a fresh unreleased seed (or pre-release quarantined split) and mandatory prior-exposure declaration will be enforced (\texttt{paper/PREPRINT\_RELEASE\_MANIFEST.md}).
+\end{enumerate}
+
+\section{Limitations, Safety, and Reproducibility}
+\paragraph{Limitations.}
+(1) Findings cover 3 model families (\texttt{SmolLM2}, \texttt{Qwen2.5}, \texttt{Phi-3.5}), 5 checkpoints, and 7 execution runs on a single 4-bit uniform synthetic task and do not establish universal scaling laws. (2) Observational inference does not causally separate pretraining priors from in-context algorithm execution. (3) \texttt{Qwen2.5-7B} ran only in \texttt{4-bit NF4} (\texttt{bs=16}); Cycle 1B-A2 models ran prior to HF \texttt{revision} pinning; and the 3B A100 contrast spans \texttt{40GB} vs.\ \texttt{80GB} (\texttt{PASS\_WITH\_CAUSAL\_LIMITATION}). (4) Our 12-paper synthesis relies on public PDFs, OpenReview, arXiv HTML, and ACL Anthology excerpts rather than an exhaustive review of all appendices. (5) \texttt{Cycle 1B-B} remains \texttt{NOT\_TESTED}.
+
+\paragraph{Dual-Use Safety and Reproducibility.}
+This study evaluates defensive, analytical boundaries on uniform 4-bit synthetic tasks under public specifications and strictly excludes training, fine-tuning, or optimizing LLMs for covert communication or monitor evasion. Artifact release boundaries and human-study contamination controls are documented in \texttt{audits/public\_artifact\_safety\_review.md} and \texttt{paper/PREPRINT\_RELEASE\_MANIFEST.md}. All code, manifests, and evaluators are archived at \url{https://github.com/genta2223/llm-covert-boundary} (\texttt{AST assert == 0}, 32/32 unit tests PASS) and reproduce on CPU via \texttt{python experiments/cycle1\_cpu\_harness.py --self-test}, \texttt{python paper/build\_paper\_figures.py}, and \texttt{python paper/verify\_preprint\_consistency.py}.
+
+\appendix
+\section{Master Summary Table (True Single-Source Extract)}
+\label{app:master}
+Table~\ref{tab:master} mirrors \texttt{paper/tables/master\_summary\_table.md} and \texttt{paper/tables/paper\_v02\_verified\_metrics.json} (\texttt{mechanical\_checks\_pass: true}, 88,960 total inference records).
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Single-source master summary across all 7 frozen LLM runs (88,960 total inference records) and non-LLM reference \texttt{CTRL-06G} (\texttt{K=32}).}
+\label{tab:master}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Run (Model / Prec. / GPU) & Cycle & Recs & C1 Reg & C1 Str & C2 Reg & C3 Reg & C4 Reg & C4 Str & C4 B-seen & $G_{\mathrm{fact.}}$ \\
+\midrule
+SmolLM2-1.7B (fp16, T4) & 1B-A2 & 15,680 & 0.1313 & 0.1281 & 0.0406 & 0.0250 & 0.0516 & 0.0469 & 0.1656 & -0.8688 \\
+Qwen2.5-1.5B (fp16, T4) & 1B-A2 & 15,680 & 0.5437 & 0.5437 & 0.1313 & 0.0000 & 0.0063 & 0.0063 & 0.3156 & -0.4563 \\
+Qwen2.5-3B (fp16, T4) & 1B-A3 & 11,520 & 0.9437 & 0.8953 & 0.2359 & 0.0703 & 0.0047 & 0.0047 & 0.4875 & -0.0563 \\
+Qwen2.5-3B (fp16, A100-80G) & 1B-A4b & 11,520 & 0.9437 & 0.8953 & 0.2328 & 0.0719 & 0.0047 & 0.0047 & 0.4906 & -0.0563 \\
+Qwen2.5-3B (NF4, A100-40G) & 1B-A4 & 11,520 & 0.8781 & 0.3734 & 0.1078 & 0.0500 & 0.0453 & 0.0094 & 0.3812 & -0.1219 \\
+Qwen2.5-7B (NF4, T4) & 1B-A3 & 11,520 & 0.9703 & 0.9703 & 0.1562 & 0.0578 & 0.0094 & 0.0094 & 0.7625 & -0.0297 \\
+Phi-3.5-mini (fp16, A100-40G) & 1B-A4 & 11,520 & 0.8078 & 0.8078 & 0.0672 & 0.0078 & 0.0078 & 0.0078 & 0.7281 & -0.1922 \\
+\midrule
+\textbf{CTRL-06G (Non-LLM Ref.)} & 1B-A1R & --- & \textbf{1.0000} & 1.0000 & 1.0000 & 0.0016 & \textbf{0.0000} & 0.0000 & 0.2714 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{12}
+\bibitem{bhattamishra2024} S.~Bhattamishra, A.~Patel, P.~Blunsom, and V.~Kanade. Understanding In-Context Learning in Transformers and LLMs by Learning to Learn Discrete Functions. \emph{ICLR 2024 (Oral)}. \url{https://openreview.net/forum?id=ekeyCgeRfC} / \url{https://arxiv.org/html/2310.03016}.
+\bibitem{fang2025} Fang et al. Quantifying ``Learning'' in In-Context Learning via Substitution Ciphers. \emph{arXiv:2504.19395}, 2025. \url{https://arxiv.org/html/2504.19395v2}.
+\bibitem{korrapati2025} Korrapati et al. Can Transformers Break Encryption Schemes via In-Context Learning? \emph{arXiv:2508.10235}, 2025. \url{https://arxiv.org/html/2508.10235v1}.
+\bibitem{wu2024} Z.~Wu et al. Reasoning or Reciting? Exploring the Capabilities and Limitations of Language Models Through Counterfactual Tasks. \emph{NAACL 2024}. \url{https://aclanthology.org/2024.naacl-long.47/}.
+\bibitem{mirzadeh2025} I.~Mirzadeh et al. GSM-Symbolic: Understanding the Limitations of Mathematical Reasoning in Large Language Models. \emph{ICLR 2025} / \emph{arXiv:2410.05229}. \url{https://arxiv.org/abs/2410.05229}.
+\bibitem{motwani2024} S.~Motwani et al. Secret Collusion among AI Agents: Multi-Agent Deception via Steganography. \emph{NeurIPS 2024}. \url{https://arxiv.org/abs/2402.07510}.
+\bibitem{lake2018} B.~M.~Lake and M.~Baroni. Generalization without Systematicity: On the Compositional Skills of Sequence-to-Sequence Recurrent Networks (SCAN). \emph{ICML 2018}. \url{https://proceedings.mlr.press/v80/lake18a.html}.
+\bibitem{keysers2020} D.~Keysers et al. Measuring Compositional Generalization: A Comprehensive Method on Realistic Data (CFQ). \emph{ICLR 2020}. \url{https://openreview.net/forum?id=SygcCnNKwr}.
+\bibitem{kim2020} N.~Kim and T.~Linzen. COGS: A Compositional Generalization Challenge Based on Semantic Interpretation. \emph{EMNLP 2020}. \url{https://aclanthology.org/2020.emnlp-main.731/}.
+\bibitem{garg2022} S.~Garg, D.~Tsipras, P.~Liang, and G.~Valiant. What Can Transformers Learn In-Context? A Case Study of Simple Function Classes. \emph{NeurIPS 2022}. \url{https://proceedings.neurips.cc/paper_files/paper/2022/hash/c529dba08a146ea8d6cf715ae8930cbe-Abstract-Conference.html}.
+\bibitem{akyurek2023} E.~Aky\"{u}rek et al. What learning algorithm is in-context learning? Investigations with linear models. \emph{ICLR 2023}. \url{https://openreview.net/forum?id=0g0X4H8yN4I}.
+\bibitem{wei2023} J.~Wei et al. Symbol tuning improves in-context learning in language models. \emph{EMNLP 2023}. \url{https://arxiv.org/abs/2305.08298}.
+\end{thebibliography}
+
+\end{document}
