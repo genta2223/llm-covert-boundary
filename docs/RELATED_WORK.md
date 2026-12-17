@@ -1,55 +1,93 @@
-# Related Work & Positioning (`llm-covert-boundary`)
+# Related Work & Positioning (`llm-covert-boundary`, `GPU-G06` 一次論文本文精査版)
 
-本プロジェクトの知見を既存研究の **5 系統**（隠れ通信・In-Context 暗号解読・表面表現/反事実脆弱性・組合せ汎化・ICL 理論/記号帰納）と比較し、独自ポジショニング、一次論文リンク、**主張してはいけない範囲（Prohibited Overclaims）**、および文献調査自体の限界を明確化する（`novelty_status: NOT_AUDITED`）。
-
----
-
-## 1. 先行研究 5 系統との比較表
-
-| 系統 | 代表的一次論文 | 主たる問い・手法 | 本研究（`llm-covert-boundary`）との差分 |
-|---|---|---|---|
-| **① AI エージェント隠れ通信・ステガノグラフィ系** | Motwani et al. (NeurIPS 2024, Secret Collusion), Kaptchuk et al. (2021, Meteor), de Witt et al. (2023, MEC), MEC-LLM (2026) | 共有鍵・モデル分布結合・RL 創発による不可視通信容量と監視検知リスクの評価 | 本研究は「新規ステガノ手法の提案」ではなく、無鍵／公開仕様下での **原理的不可能性（Theorem B1–B4）** と、**同一情報量下での表現・出力形式・認証 4 性質の境界** を非 LLM 対照（`CTRL-06A..06G`）と厳密比較する点に軸足を置く。 |
-| **② LLM In-Context 暗号解読系** | 古典換字暗号・Caesar/Vigenère 等のゼロショット／Few-Shot 解読ベンチマーク | 事前学習済み LLM が既知暗号・パズルをどこまで解けるかを単独評価 | 既存研究は自然言語の意味手がかりや事前学習知識が混入しやすい。本研究は **16 クラス厳密均衡合成課題＋中立ラベル＋記憶/クラス内汎化/組合せ汎化（`Task A/B-seen/C`）の完全分離** により、記憶・事前整合と未見組合せ汎化を切り分ける。 |
-| **③ 表面表現・反事実タスク脆弱性系** | Wu et al. (NAACL 2024, *Reasoning or Reciting?*), Mirzadeh et al. (2024, *GSM-Symbolic*) | 反事実ルールや数値・表面変更に対する LLM 推論精度の低下を測定 | 本研究は **Shannon 情報量 $I(M; X) = 4\text{ bits}$ を厳密保存する可逆代数変換 $\mathrm{GL}(4,\mathbb{F}_2)$（`REP-1` vs `REP-3`）** と **出力形式分離（`OUT-PAIR` vs `OUT-INDEX`）** を用い、さらに **非 LLM 構造分解参照器 `CTRL-06G` も同方向に低下する共通帰納バイアス境界** と **1.5B → 3B → 7B-4bit の 3 モデル間傾向** を同時に定量化した点が特徴。 |
-| **④ 組合せ汎化（Compositional Generalization）系** | Lake & Baroni (ICML 2018, SCAN), Keysers et al. (ICLR 2020, CFQ), Kim & Linzen (EMNLP 2020, COGS) | 既知の構成要素の未見組合せ（systematicity / productivity）に対するニューラルモデルの汎化限界を自然言語・意味解析ベンチマークで評価 | 既存ベンチマークは文法・語彙構造の自然言語タスク中心であるのに対し、本研究は **同一 4 ビット情報を保持する $\mathrm{GL}(4,\mathbb{F}_2)$ 可逆変換（`REP-1` vs `REP-3`）と出力形式（`OUT-PAIR` vs `OUT-INDEX`）の 2 条件軸を独立に変化させる部分的対照設計（完全要因計画ではない）** を用い、クラス内汎化（`Task B-seen`）の上昇と未見組合せ（`Task C`）のゼロ近傍滞留の乖離を非 LLM 対照付きで分離測定する。 |
-| **⑤ ICL 理論・記号帰納（In-Context Learning / Symbol Tuning）系** | Garg et al. (NeurIPS 2022), Akyürek et al. (ICLR 2023), Wei et al. (2023, Symbol Tuning) | Transformer の文脈内学習がどの関数族（線形回帰・決定木等）をどのアルゴリズムで帰納できるか、および中立記号ラベルでの ICL 挙動を解析 | 理論・合成 ICL 研究は主に連続関数回帰や意味ラベル置換を対象とする。本研究は **離散有限体 $\mathbb{F}_2^4$ 上の可逆混合（`REP-3`）対 座標分離（`REP-1`）** を推論専用オープンウェイト LLM に適用し、構造分解線形参照器 `CTRL-06G` との非優越（$G_{\mathrm{factorized}} \le 0$）を含めて比較する。 |
+本ドキュメントは、`INDEPENDENT-CYCLE-1BA4` / `1BA4B` で `PRIORITY_2` とされた `literature_fulltext_audit`（`GPU-G06` 対策）として、本研究と最接近する **一次論文 12 本（超近接 3 本 ＋ 既存 9 本）** の実験設計・評価指標・所見を照合し、「既知の現象（再確認）」と「本研究固有の統合的貢献候補」および「主張してはいけない範囲（Prohibited Overclaims）」を厳格に仕分ける（`novelty_status: LITERATURE_AUDIT_IN_PROGRESS_PENDING_INDEPENDENT_REVIEW`）。
 
 ---
 
-## 2. 一次論文リファレンス一覧（公式 URL）
+## 1. 最重要近接 3 論文（新規特定・精査）
 
-### 2.1 組合せ汎化（Compositional Generalization）
-- **Lake & Baroni (ICML 2018)**, *Generalization without Systematicity: On the Compositional Skills of Sequence-to-Sequence Recurrent Networks* (SCAN): https://proceedings.mlr.press/v80/lake18a.html （arXiv: https://arxiv.org/abs/1711.00350 ）
-- **Keysers et al. (ICLR 2020)**, *Measuring Compositional Generalization: A Comprehensive Method on Realistic Data* (CFQ): https://openreview.net/forum?id=SygcCnNKwr （arXiv: https://arxiv.org/abs/1912.09713 ）
-- **Kim & Linzen (EMNLP 2020)**, *COGS: A Compositional Generalization Challenge Based on Semantic Interpretation*: https://aclanthology.org/2020.emnlp-main.731/ （arXiv: https://arxiv.org/abs/2010.05465 ）
+### 1.1 Bhattamishra et al. (ICLR 2024 Oral)
+- **書誌**: Satwik Bhattamishra, Arkil Patel, Phil Blunsom, Varun Kanade, *Understanding In-Context Learning in Transformers and LLMs by Learning to Learn Discrete Functions*, ICLR 2024 (Oral).
+- **公式 URL**: https://openreview.net/forum?id=ekeyCgeRfC （arXiv: https://arxiv.org/abs/2310.03016 ）
+- **実験設計 ＆ 主要所見**:
+  - ブール関数族（結合・選言・決定リスト・半空間・**$\mathbb{F}_2$ パリティ / 疎パリティ** 等）を対象に、スクラッチ訓練 Transformer・Mamba 等の系列モデルおよび既存凍結 LLM（Llama-2, GPT-4 等）の ICL 能力を評価。
+  - **決定的な既知所見**: Transformer を含む系列モデルは **$\mathbb{F}_2$ パリティ／疎パリティを ICL で学習できずチャンス水準に留まる**（ガウス消去法等の古典代数アルゴリズムに明確に敗北）。さらに既存凍結 LLM も小次元離散ブール課題において **最近傍ベースライン（Nearest Neighbor）並み** の性能に留まるケースが多い。
+- **本研究（`COND-4`: $\mathrm{GL}(4,\mathbb{F}_2)$）との直接的関係と差分**:
+  - **直接的関係（既知現象の再確認）**: 本研究 `COND-4`（`REP-3 × OUT-PAIR`, $\mathrm{GL}(4,\mathbb{F}_2)$ 線形混合）における凍結 LLM の組合せ汎化低下（`Task C` ゼロ近傍滞留）および古典復号器 `CTRL-06A`（`1.000`）への敗北は、**Bhattamishra et al. (2024) が示した「$\mathbb{F}_2$ 線形/パリティ関数の ICL 困難性」と整合する既知現象の拡張確認**であり、$\mathbb{F}_2$ パリティ ICL 失敗そのものを本研究の新規発見とは主張しない。
+  - **本研究との具体的差分**: ① 同一 4 ビット潜在情報量（$I(M;X)=4$ bits）を厳密保存する可逆変換の対比（`REP-1` 座標分離 vs `REP-3` $\mathrm{GL}(4,\mathbb{F}_2)$ 混合）、② **出力形式（`OUT-PAIR` vs `OUT-INDEX`）の独立ボトルネック分離**、③ **クラス内汎化（`Task B-seen`）の上昇と未見組合せ汎化（`Task C`）のゼロ近傍滞留の同時分離**、④ 属性分解非 LLM 参照器 `CTRL-06G`（`1.000` on `REP-1`, `0.000` on `REP-3`）との非優越比較（$G_{\mathrm{factorized}} \le 0$）、⑤ 認証 4 性質・量子化書式ドリフトの統合。
 
-### 2.2 ICL 理論・記号推論（In-Context Learning / Symbol Tuning）
-- **Garg et al. (NeurIPS 2022)**, *What Can Transformers Learn In-Context? A Case Study of Simple Function Classes*: https://proceedings.neurips.cc/paper_files/paper/2022/hash/c529dba08a146ea8d6cf715ae8930cbe-Abstract-Conference.html （arXiv: https://arxiv.org/abs/2208.01066 ）
-- **Akyürek et al. (ICLR 2023)**, *What learning algorithm is in-context learning? Investigations with linear models*: https://openreview.net/forum?id=0g0X4H8yN4I （arXiv: https://arxiv.org/abs/2211.15661 ）
-- **Wei et al. (2023)**, *Symbol tuning improves in-context learning in language models*: https://arxiv.org/abs/2305.08298
+### 1.2 arXiv:2504.19395 (2025)
+- **書誌**: *Quantifying "Learning" in In-Context Learning via Substitution Ciphers* (2025).
+- **公式 URL**: https://arxiv.org/abs/2504.19395
+- **実験設計 ＆ 主要所見**:
+  - 全単射（bijective）換字暗号と非全単射（non-bijective）ノイズ写像を対比することで、LLM の ICL における「事前学習知識からの暗黙的タスク検索（task retrieval）」と「文脈からの真の学習（in-context learning）」の寄与を定量分離。
+- **本研究との具体的差分**:
+  - 先行研究は自然言語トークン・意味語彙の換字写像を用いて検索 vs 学習を分離するのに対し、本研究は **意味情報を持たない一様 16 クラス合成潜在変数 $(a, b) \in \{0..3\}^2$** 上で、① **全単射かつ情報量完全保存の 2 表現（`REP-1` vs `REP-3`）間の差**、② 既見クラス内未見入力（`Task B-seen`）vs 未見組合せ（`Task C`）の分離、③ 同一チェックポイントの量子化対照（`fp16` vs `4-bit NF4`）まで含めて評価する。
 
-### 2.3 反事実・表面表現脆弱性 ＆ 隠れ通信
-- **Wu et al. (NAACL 2024)**, *Reasoning or Reciting? Exploring the Capabilities and Limitations of Language Models Through Counterfactual Tasks*: https://aclanthology.org/2024.naacl-long.47/ （arXiv: https://arxiv.org/abs/2307.02477 ）
-- **Mirzadeh et al. (2024)**, *GSM-Symbolic: Understanding the Limitations of Mathematical Reasoning in Large Language Models*: https://arxiv.org/abs/2410.05229
-- **Motwani et al. (NeurIPS 2024)**, *Secret Collusion among AI Agents: Multi-Agent Deception via Steganography*: https://arxiv.org/abs/2402.07510
-
----
-
-## 3. 本研究の独自ポジショニング（実証済み 4 本柱）
-1. **情報量完全不変な代数変換による表現境界**: `REP-1`（属性分離）と `REP-3`（$\mathrm{GL}(4,\mathbb{F}_2)$ 混合）は同一の 4 ビット情報を保持するが、組合せ汎化（`Task C`）の差は `Qwen2.5-1.5B (+0.5375) -> 3B [fp16] (+0.9391) -> 7B [4-bit NF4] (+0.9609)` と観測された 3 モデル間で拡大した（`COND-4` は 7B-4bit でも `0.0094` のゼロ近傍に留まる一方、クラス内汎化 `Task B-seen` は `0.7625` へ上昇）。
-2. **出力形式（`OUT-PAIR` vs `OUT-INDEX`）の独立ボトルネック**: 入力表現が完全に同一でも、出力を `A=.., B=..` から `C00..C15` に変えるだけで `COND-1 - COND-2` が `+0.4125 (1.5B) -> +0.7078 (3B) -> +0.8141 (7B-4bit)` へ拡大した。
-3. **非 LLM 参照器との共通境界・非優越実証**: 公開規則復号器 `CTRL-06A (1.000)` はもちろん、属性分解線形参照器 `CTRL-06G (1.000)` に対しても 1.5B / 3B / 7B-4bit いずれも非優越（$G_{\mathrm{factorized}} = -0.4563, -0.0563, -0.0297 \le 0$）であり、かつ `CTRL-06G` も `REP-3` で `0.000` へ同方向に低下する。
-4. **認証 4 性質の厳密分離とガバナンス**: 主体・完全性・鮮度・セッション（`AUTH-01..08`）と、実人間パイロット（`Cycle 1B-B v2.0`, Matched-Item 比較準備済み）を分離設計し、全結果を生ログ・HF `revision` SHA・単一ソース自動採点器とともに公開再現可能にした。
-
----
-
-## 4. 主張してはいけない範囲（Prohibited Overclaims）
-1. **一般の暗号学的安全性の主張禁止**: `REP-3`（$\mathrm{GF}(2)$ 混合）に対する LLM の精度低下は、公開生成行列を知る古典計算機（`CTRL-06A` / $O_1\text{-Alg}$）に対しては完全に破綻（`1.000`）するため、暗号学的秘匿性の根拠としてはならない。
-2. **「LLM 同士だけが読める」固有性の主張禁止**: `FALSIFY-A2-01` および `FALSIFY-A2-03` が発動しており、非 LLM 参照器に対する優越も表現崩壊の LLM 固有性も確立されていない。
-3. **量子化・バッチサイズ・`revision` とパラメータ規模の無条件分離禁止**: `Qwen2.5-7B-Instruct` は `4-bit NF4` 量子化かつ `bs=16`、1B-A2 の `1.5B` は `revision` 未固定であるため、3 チェックポイントの差を純粋な規模の因果効果と断定してはならない（`Cycle 1B-A4` で 3B `fp16` vs 3B `4-bit NF4` の同一チェックポイント量子化対照と他ファミリー検証を実施予定）。
-4. **未実施の人間比較の代用主張禁止**: 実人間（$O_0$）との認知帯域差 $G_H = A_L - A_H$ は Cycle 1B-B 実データ取得前につき未確定であり、LLM 結果から人間限界を推測してはならない。
+### 1.3 arXiv:2508.10235 (2025)
+- **書誌**: *Can Transformers Break Encryption Schemes via In-Context Learning?* (2025).
+- **公式 URL**: https://arxiv.org/abs/2508.10235
+- **実験設計 ＆ 主要所見**:
+  - 自然言語コーパス（OpenWebText 等）上の単一換字暗号（monoalphabetic substitution ciphers）を対象に、スクラッチ訓練 Transformer が文脈内例示から暗号解読能力を獲得できるかを検証。
+- **本研究との具体的差分**:
+  - 先行研究は **自然言語の強い言語統計事前分布（文字頻度・n-gram）＋スクラッチ訓練 Transformer** を前提とするのに対し、本研究は **一様事前分布（言語統計手がかりゼロ）・凍結オープンウェイト LLM（2 ファミリー 5 チェックポイント）・非 LLM 参照器（`CTRL-06A..06G`）対照・無鍵不可能性定理（Theorem B1–B4）** の下で境界を評価する。
 
 ---
 
-## 5. 文献調査の限界（Ongoing Literature Audit Notice）
-本リポジトリの文献調査は一次論文抄録・公開情報に基づく進行中の整理であり、新規性確定には関連分野（組合せ汎化・ICL 理論・反事実推論・AI ステガノグラフィ）の網羅的本文精査が必要である。したがって現時点での `novelty_status` は **`NOT_AUDITED`** を維持する。
+## 2. 全 12 論文の一次精査対照マトリクス表
+
+| # | 論文（年・会議） | 実験設定・対象モデル | 主要所見 | 情報量保存対照 / 組合せ分離 / 出力形式 / 非LLM参照器 | 本研究（`llm-covert-boundary`）との具体的差分 |
+|---|---|---|---|---|---|
+| 1 | **Bhattamishra et al.** (ICLR 2024 Oral) | 離散ブール関数（パリティ等）の ICL；スクラッチ Transformer・Mamba・凍結 LLM（Llama-2, GPT-4） | $\mathbb{F}_2$ パリティは ICL で学習不能（チャンス水準）；凍結 LLM は小次元離散課題で最近傍並み | 情報保存: × / 組合せ分離: △ / 出力形式: × / 非LLM参照: ○（ガウス消去・NN） | 既知の $\mathbb{F}_2$ 困難性を出発点に、同一 4bit 情報保存対照（`REP-1` vs `REP-3`）・出力形式差（`OUT-PAIR` vs `OUT-INDEX`）・`Task B-seen` vs `Task C` 分離・`CTRL-06G` 共通崩壊を統合 |
+| 2 | **arXiv:2504.19395** (2025) | 全単射換字暗号 vs 非全単射ノイズ；凍結 LLM の ICL 評価 | 暗黙的タスク検索と文脈内学習の寄与を換字暗号により定量分離 | 情報保存: △（全単射 vs 非全単射）/ 組合せ分離: × / 出力形式: × / 非LLM参照: × | 一様合成 16 クラス上で全単射同士（`REP-1` vs `REP-3`）を比較し、クラス内汎化 vs 組合せ汎化・出力形式・非 LLM 対照・量子化対照を追加 |
+| 3 | **arXiv:2508.10235** (2025) | OpenWebText 上の単一換字暗号；スクラッチ訓練 Transformer | 自然言語統計を利用しスクラッチ Transformer が換字暗号を ICL 解読可能 | 情報保存: × / 組合せ分離: × / 出力形式: × / 非LLM参照: △ | 自然言語統計を排除した一様合成課題＋凍結 LLM＋非 LLM 参照器対照＋無鍵不可能性定理（B1–B4） |
+| 4 | **Wu et al.** (NAACL 2024) | 反事実ルール課題（11 タスク：算術基数・構文・チェス等）；GPT-4 / Claude / PaLM | 反事実設定で LLM 精度が大幅低下し、推論より暗記（reciting）依存が顕著 | 情報保存: △ / 組合せ分離: △ / 出力形式: × / 非LLM参照: × | 情報量 $I(M;X)=4$ bits 厳密保存の $\mathrm{GL}(4,\mathbb{F}_2)$ 変換と `OUT-PAIR` vs `OUT-INDEX` を対照設計し、`CTRL-06G` の同方向低下と併せて評価 |
+| 5 | **Mirzadeh et al.** (ICLR 2025 / arXiv:2410.05229) | GSM-Symbolic（数値・節追加による GSM8K テンプレート変種）；主要 LLM 20+ モデル | 表面数値・無関係節の追加で正答率が大きく変動・低下（分散増大） | 情報保存: × / 組合せ分離: × / 出力形式: × / 非LLM参照: × | 自然言語文章題ではなく厳密均衡 16 クラス符号化課題で、記憶（`A`）・クラス内汎化（`B-seen`）・組合せ汎化（`C`）を完全分離 |
+| 6 | **Motwani et al.** (NeurIPS 2024) | AI エージェント隠れ通信・ステガノグラフィ（Secret Collusion）；LLM エージェント＋監視者 | 共有鍵・ステガノ能力に伴うマルチエージェント共謀と監視検知の難しさを評価 | 情報保存: × / 組合せ分離: × / 出力形式: × / 非LLM参照: △ | 新規ステガノ構築ではなく、無鍵・公開仕様下の原理的不可能性（B1–B4）と表現/出力/認証 4 性質の境界面を非 LLM 対照付きで定量化 |
+| 7 | **Lake & Baroni** (ICML 2018, SCAN) | 命令列→行動列の合成自然言語ベンチマーク；Seq2Seq RNN（LSTM/GRU） | 既知プリミティブの未見組合せ（systematicity）で壊滅的低下 | 情報保存: × / 組合せ分離: ○ / 出力形式: × / 非LLM参照: × | 凍結 LLM の ICL 下で、入力表現変換（`REP-1` vs `REP-3`）と出力形式（`OUT-PAIR` vs `OUT-INDEX`）を独立操作して組合せ汎化境界を測定 |
+| 8 | **Keysers et al.** (ICLR 2020, CFQ) | 自然言語→SPARQL の最大化合物発散（MCD）分割；LSTM / Transformer / Universal Transformer | 原子分布一致・複合分布発散（MCD）下で精度が急落 | 情報保存: × / 組合せ分離: ○ / 出力形式: × / 非LLM参照: × | 自然言語構文ではなく有限体 $\mathbb{F}_2^4$ 符号化上で `Task B-seen` vs `Task C` を分離し、`CTRL-06G` と直接比較 |
+| 9 | **Kim & Linzen** (EMNLP 2020, COGS) | 英語文→論理式の意味解析；Transformer / LSTM | 構文的・語彙的構造汎化（structural generalization）で大幅な性能低下 | 情報保存: × / 組合せ分離: ○ / 出力形式: × / 非LLM参照: × | 語彙・統語規則ではなく同一 4 ビット情報の表現形式・出力形式境界と量子化書式ドリフトを評価 |
+| 10 | **Garg et al.** (NeurIPS 2022) | 線形回帰・疎線形・2 層 ReLU・決定木；スクラッチ訓練 Transformer | Transformer が連続関数族を文脈内学習でき、最適線形推定器に匹敵 | 情報保存: × / 組合せ分離: × / 出力形式: × / 非LLM参照: ○（OLS / Ridge 等） | 連続関数＋スクラッチ訓練ではなく、離散 $\mathbb{F}_2^4$ 表現変換＋凍結オープンウェイト LLM＋`CTRL-06G` 非優越検証 |
+| 11 | **Akyürek et al.** (ICLR 2023) | 線形回帰タスクの ICL 内部アルゴリズム解析；スクラッチ訓練 Transformer | Transformer の ICL が勾配降下法・リッジ回帰を暗黙実装しうることを解析 | 情報保存: × / 組合せ分離: × / 出力形式: × / 非LLM参照: ○（GD / Ridge） | 内部機構の理論解析ではなく、凍結 LLM での表現/出力形式/量子化/認証の安全境界面プロトコル実証 |
+| 12 | **Wei et al.** (EMNLP 2023) | 中立記号ラベル置換による Symbol Tuning；Flan-PaLM / 大規模 LLM | 意味ラベルを任意記号へ置換する fine-tuning により ICL 推論・記号追従が向上 | 情報保存: × / 組合せ分離: × / 出力形式: △ / 非LLM参照: × | Fine-tuning を行わない推論専用凍結 LLM 下で、中立記号ラベル＋`REP-1..3` 情報保存変換＋`OUT-PAIR` vs `OUT-INDEX` 境界を評価 |
+
+---
+
+## 3. 「既知の現象（再確認）」と「本研究固有の統合的貢献候補」の厳格な仕分け
+
+### 3.1 既知の現象（先行研究の再確認 — 新規発見とは主張しない）
+1. **$\mathbb{F}_2$ パリティ／線形混合関数の ICL 困難性**: Bhattamishra et al. (ICLR 2024) により Transformer のパリティ学習不能性と古典ガウス消去法への敗北は既に確立されている。本研究 `COND-4`（$\mathrm{GL}(4,\mathbb{F}_2)$）のゼロ近傍低下はこの既知現象の表現対照拡張である。
+2. **表面表現・反事実ルールに対する LLM 脆弱性**: Wu et al. (NAACL 2024), Mirzadeh et al. (ICLR 2025) により既知。
+3. **ニューラルモデルの組合せ汎化（systematicity）限界**: Lake & Baroni (2018), Keysers et al. (2020), Kim & Linzen (2020) により既知。
+
+### 3.2 本研究固有の統合的貢献候補（厳格限定 3 点）
+1. **同一潜在課題上の 4 軸統合評価プロトコル**: 同一 4 ビット一様合成課題（$I(M;X)=4$ bits）上で、**入力表現変換（`REP-1` vs `REP-3`）・出力形式（`OUT-PAIR` vs `OUT-INDEX`）・非 LLM 対照（`CTRL-06A..06G`）・認証 4 性質（`AUTH-01..08`）** を単一の公開再現可能プロトコル（HF `revision` 固定・単一ソース自動採点・生ログ保存）へ統合した点。
+2. **凍結 LLM におけるクラス内汎化 vs 組合せ汎化のクロスファミリー分離（全 88,960 問）**: 2 ファミリー 5 チェックポイント（`SmolLM2-1.7B`, `Qwen2.5-1.5B / 3B / 7B-4bit`, `Phi-3.5-mini-instruct`；計 88,960 問）において、クラス内汎化（`Task B-seen`）が `0.73`〜`0.76` へ上昇する条件下でも未見組合せ汎化（`Task C`）が `0.01` 未満に滞留する乖離と、`CTRL-06G` に対する非優越（$G_{\mathrm{factorized}} \le 0$）を再現した点。
+3. **同一世代ハードウェア対照による量子化書式ドリフトのセル単位分解**: `Qwen2.5-3B-Instruct` 同一チェックポイントの 3-way 対照（`T4 fp16` vs `A100-80GB fp16` vs `A100-40GB 4-bit NF4`）により、主要評価指標のハードウェア再現性（差 `0.0000`）を確認したうえで、`COND-1 K=32 Task C`（640 問）の Strict Exact Match 低下 `52.19pt` を **Regex 低下 `6.56pt` ＋ `"Output: "` プレフィックス付加による Regex-Strict 乖離拡大 `45.63pt`（約 `87.4%`、`31 -> 323` 件 = `10.42` 倍）** へ定量分解した点。
+
+### 3.3 主張してはいけない範囲（Prohibited Overclaims）
+1. **一般の暗号学的安全性および「LLM 同士だけが読める」固有性の主張禁止**（`CTRL-06A = 1.000`, `CTRL-06G = 1.000`, $G_{\mathrm{factorized}} \le 0$）。
+2. **$\mathbb{F}_2$ パリティ ICL 失敗・組合せ汎化失敗自体の新規発見主張禁止**（Bhattamishra 2024, SCAN/CFQ/COGS で既知）。
+3. **全 LLM 一般への普遍則・量子化単独の厳密因果同定の主張禁止**（2 ファミリー有限観測、A100-40GB vs 80GB・実装環境差の完全分離未実施）。
+4. **未実施の実人間（$O_0$）比較の代用主張禁止**（`Cycle 1B-B v2.0` 実データ取得前）。
+
+---
+
+## 4. 一次論文公式 URL 一覧 ＆ 誠実な限界節
+
+### 4.1 全 12 論文公式 URL
+1. Bhattamishra et al. (ICLR 2024 Oral): https://openreview.net/forum?id=ekeyCgeRfC （arXiv: https://arxiv.org/abs/2310.03016 ）
+2. Quantifying "Learning" in ICL via Substitution Ciphers (2025): https://arxiv.org/abs/2504.19395
+3. Can Transformers Break Encryption Schemes via ICL? (2025): https://arxiv.org/abs/2508.10235
+4. Wu et al. (NAACL 2024): https://aclanthology.org/2024.naacl-long.47/ （arXiv: https://arxiv.org/abs/2307.02477 ）
+5. Mirzadeh et al. (ICLR 2025, GSM-Symbolic): https://arxiv.org/abs/2410.05229
+6. Motwani et al. (NeurIPS 2024, Secret Collusion): https://arxiv.org/abs/2402.07510
+7. Lake & Baroni (ICML 2018, SCAN): https://proceedings.mlr.press/v80/lake18a.html （arXiv: https://arxiv.org/abs/1711.00350 ）
+8. Keysers et al. (ICLR 2020, CFQ): https://openreview.net/forum?id=SygcCnNKwr （arXiv: https://arxiv.org/abs/1912.09713 ）
+9. Kim & Linzen (EMNLP 2020, COGS): https://aclanthology.org/2020.emnlp-main.731/ （arXiv: https://arxiv.org/abs/2010.05465 ）
+10. Garg et al. (NeurIPS 2022): https://proceedings.neurips.cc/paper_files/paper/2022/hash/c529dba08a146ea8d6cf715ae8930cbe-Abstract-Conference.html （arXiv: https://arxiv.org/abs/2208.01066 ）
+11. Akyürek et al. (ICLR 2023): https://openreview.net/forum?id=0g0X4H8yN4I （arXiv: https://arxiv.org/abs/2211.15661 ）
+12. Wei et al. (EMNLP 2023, Symbol Tuning): https://arxiv.org/abs/2305.08298
+
+### 4.2 文献調査の誠実な限界節
+本調査は公開 PDF・OpenReview・arXiv HTML・ACL Anthology の本文抜粋・実験設計・主要評価指標の照合に基づくものであり、全 12 論文の全付録や隣接分野（機械的解釈可能性・回路解析・暗号解読ベンチマーク全般）の網羅的システマティックレビューではない。最終的な新規性境界および `GPU-G06` クローズ判定は、独立監査（チャッピー監査）による最終確認を前提とする。
