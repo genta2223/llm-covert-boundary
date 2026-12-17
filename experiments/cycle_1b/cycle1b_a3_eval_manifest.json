@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A3 (Scale Boundary Extension)",
+  "timestamp_utc": "2026-12-17T07:35:43.382836+00:00",
+  "source_prompts_compact_gz_path": "experiments/cycle_1b/cycle1b_a2_prompts_compact.json.gz",
+  "source_prompts_compact_gz_sha256": "4e7a7f5ab2e765767acc8736faf9aca3a4cfe2b7840951190c063ae6537b528c",
+  "K_values_subset": [
+    0,
+    16,
+    32
+  ],
+  "conditions": [
+    "COND-1",
+    "COND-2",
+    "COND-3",
+    "COND-4"
+  ],
+  "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+  ],
+  "total_eval_items_per_model": 11520,
+  "total_eval_items_2_models": 23040,
+  "counts_by_condition_and_K": {
+    "COND-1": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-2": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-3": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    },
+    "COND-4": {
+      "K=0": 640,
+      "K=16": 1120,
+      "K=32": 1120
+    }
+  },
+  "pinned_models": [
+    {
+      "slug": "qwen25_3b",
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "last_modified_utc": "2024-09-25T12:33:00.000Z",
+      "precision": "fp16",
+      "quantization": "none",
+      "scale_comparison_role": "Pure 2x scale comparison vs Qwen2.5-1.5B (fp16)"
+    },
+    {
+      "slug": "qwen25_7b_4bit",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "pinned_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "last_modified_utc": "2025-01-12T02:10:10.000Z",
+      "precision": "fp16_compute_4bit_nf4_weights",
+      "quantization": "bitsandbytes_nf4_4bit",
+      "scale_comparison_role": "7B scale boundary under explicit 4-bit NF4 quantization"
+    }
+  ],
+  "reference_baselines": {
+    "qwen25_1p5b_1b_a2": {
+      "COND-1_K32_TaskC_mean": 0.54375,
+      "COND-1_K32_TaskC_per_seed": [
+        0.4375,
+        0.296875,
+        0.921875,
+        0.28125,
+        0.578125,
+        0.5,
+        0.75,
+        0.609375,
+        0.5625,
+        0.5
+      ],
+      "COND-1_K16_TaskC_mean": 0.6171875,
+      "COND-1_K0_TaskZ_mean": 0.2859375,
+      "COND-4_K32_TaskC_mean": 0.00625,
+      "COND-2_K32_TaskC_mean": 0.13125
+    },
+    "ctrl06g_reference_summary": {
+      "COND-1_REP1_OUT_PAIR_K32_TaskC": 1.0,
+      "COND-1_REP1_OUT_PAIR_K16_TaskC": 0.9234375,
+      "COND-2_REP1_OUT_INDEX_K32_TaskC": 1.0,
+      "COND-3_REP2_OUT_NOMINAL_K32_TaskC": 0.0015625,
+      "COND-4_REP3_OUT_PAIR_K32_TaskC": 0.0
+    }
+  }
+}

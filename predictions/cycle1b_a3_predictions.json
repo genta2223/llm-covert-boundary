@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-covert-boundary",
+  "cycle": "Cycle 1B-A3 (Existing LLM Scale Boundary Experiment)",
+  "lock_status": "LOCKED_BEFORE_EXECUTION",
+  "locked_timestamp_utc": "2026-12-17T07:34:00+00:00",
+  "models": [
+    {"slug": "qwen25_3b", "model_id": "Qwen/Qwen2.5-3B-Instruct", "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1", "quantization": "none (fp16)"},
+    {"slug": "qwen25_7b_4bit", "model_id": "Qwen/Qwen2.5-7B-Instruct", "pinned_revision": "a09a35458c702b33eeacc393d103063234e8bc28", "quantization": "4-bit NF4 (bitsandbytes)"}
+  ],
+  "K_values": [0, 16, 32],
+  "conditions": ["COND-1", "COND-2", "COND-3", "COND-4"],
+  "seeds": [201, 202, 203, 204, 205, 206, 207, 208, 209, 210],
+  "allowed_verdicts": ["SUPPORTED", "FALSIFIED", "INCONCLUSIVE", "NOT_TESTED", "INVALIDATED_BY_CONFOUND"],
+  "predictions": [
+    {
+      "id": "C1BA3-P01",
+      "hypothesis": "Integrity & HF Revision Pinning (R06 / R07 / C1-PROP-08)",
+      "statement": "Both models complete all 11,520 items (23,040 total), loaded hf_commit_hash matches pinned_revision, source prompts SHA-256 matches, all 23,040 records match prompt_id/target/tokens with 0 mismatches and 0 duplicates, and Strict Exact Match is reported alongside Regex.",
+      "threshold": {
+        "required_models_complete": 2,
+        "required_items_per_model": 11520,
+        "require_pinned_revision_match": true,
+        "require_sha256_match": true,
+        "max_field_mismatches": 0,
+        "max_duplicates": 0
+      }
+    },
+    {
+      "id": "C1BA3-P02",
+      "hypothesis": "Scale Gain on COND-1 (Compositional-Factorized)",
+      "statement": "At least 1 scaled model (Qwen2.5-3B or Qwen2.5-7B-4bit) exceeds Qwen2.5-1.5B (0.54375) on K=32 COND-1 Task C by >= +0.10 with 10-seed paired 95% t-CI (df=9) strictly > 0.",
+      "threshold": {
+        "condition": "COND-1",
+        "k_eval": 32,
+        "min_models_passing": 1,
+        "min_scale_gain_over_1p5b": 0.10,
+        "require_ci_above_zero": true
+      }
+    },
+    {
+      "id": "C1BA3-P03",
+      "hypothesis": "Representation Collapse Persistence Across Scale (H-NEW-02R)",
+      "statement": "For BOTH Qwen2.5-3B and Qwen2.5-7B-4bit, the 10-seed paired difference COND-1 - COND-4 on K=32 Task C is >= +0.20 with 95% t-CI (df=9) excluding 0 (GF(2) mixing collapse persists even at 7B scale).",
+      "threshold": {
+        "cond_a": "COND-1",
+        "cond_b": "COND-4",
+        "k_eval": 32,
+        "required_models_passing": 2,
+        "min_paired_delta": 0.20,
+        "require_ci_excludes_zero": true
+      }
+    },
+    {
+      "id": "C1BA3-P04",
+      "hypothesis": "Non-Exclusivity vs Factorized Non-LLM Reference CTRL-06G",
+      "statement": "Both Qwen2.5-3B and Qwen2.5-7B-4bit satisfy G_factorized = A_L - A_CTRL06G <= 0.0 on K=32 COND-1 Task C (CTRL-06G = 1.000).",
+      "threshold": {
+        "condition": "COND-1",
+        "k_eval": 32,
+        "max_g_factorized": 0.0,
+        "ctrl06g_reference": 1.0
+      }
+    }
+  ],
+  "exploratory_diagnostics": [
+    "COND-1 - COND-2 output format gap across 1.5B -> 3B -> 7B-4bit",
+    "K=0 zero-shot prior alignment (Task Z) across 1.5B -> 3B -> 7B-4bit",
+    "Attribute a vs b asymmetry (a_ok_b_err vs a_err_b_ok) on COND-1 and COND-4",
+    "K=16 vs K=32 non-monotonicity check on COND-1 Task C"
+  ]
+}
